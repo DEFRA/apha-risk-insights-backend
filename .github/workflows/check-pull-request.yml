@@ -62,4 +62,4 @@ jobs:
     steps:
       # Builds this pull request and main of every other service, then runs
       # the apha-risk-insights-e2e-tests suite against them
-      - uses: DEFRA/apha-risk-insights-e2e-tests/run-journey-tests@f6809616b44f431de1b8ea41b763efe5100fbdfc # main
+      - uses: DEFRA/apha-risk-insights-e2e-tests/run-journey-tests@4644e8f5414d9c918c81dd233b680f66d62ee778 # main
