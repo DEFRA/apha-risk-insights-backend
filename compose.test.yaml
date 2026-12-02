@@ -23,6 +23,8 @@ services:
       - ./vitest.config.js:/home/node/vitest.config.js
       - ./coverage:/home/node/coverage
       - ./src:/home/node/src
+      # The synthetic data test builds the data with this folder's generator
+      - ./synthetic-data:/home/node/synthetic-data
       - ./package.json:/home/node/package.json
 
   mongo-test:

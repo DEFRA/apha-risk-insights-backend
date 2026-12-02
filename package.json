@@ -30,6 +30,9 @@
     "server:debug": "node --watch --inspect-brk=0.0.0.0 $([ -f .env ] && echo --env-file=.env) ./src",
     "server:watch": "node --watch --inspect=0.0.0.0 $([ -f .env ] && echo --env-file=.env) ./src",
     "start": "NODE_ENV=production node . --env-file-if-exists=.env",
+    "synthetic:generate": "node synthetic-data/generate.js",
+    "synthetic:seed": "synthetic-data/seed.sh",
+    "synthetic:clear": "synthetic-data/seed.sh --clear",
     "test": "TZ=UTC vitest run --coverage",
     "test:watch": "TZ=UTC vitest"
   },

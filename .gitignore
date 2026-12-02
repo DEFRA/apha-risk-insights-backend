@@ -13,3 +13,8 @@ coverage
 # Local mongodump archives produced when bridging local ingestion to a CDP environment
 # (see adr/bridge-local-ingestion-to-cdp-via-mongodump.adr.md)
 *.archive
+
+# Synthetic data is never committed: npm run synthetic:seed generates it.
+# See adr/keep-synthetic-data-out-of-git.adr.md
+synthetic-data/data/
+synthetic-data/manifest.json
