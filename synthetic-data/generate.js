@@ -18,15 +18,31 @@ import {
   NOTICE,
   SOURCE_MARKER
 } from './lib/disease-risks-generator.js'
-import { DATA_DIR, MANIFEST_FILE, runGenerator, toJson } from './lib/output.js'
+import { MANIFEST_FILE, runGenerator, toJson } from './lib/output.js'
 import { createRandom, subtractMonths } from './lib/random.js'
+import trustedDatasets from './datasets.json' with { type: 'json' }
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
-const MONGO_DIR = `${DATA_DIR}/mongo`
-const DATABASE = 'apha-risk-insights-backend'
 
-const DISEASE_RISKS_FILE = `${MONGO_DIR}/disease_risks.json`
-const WAHIS_OUTBREAKS_FILE = `${MONGO_DIR}/wahis_outbreaks.json`
+// Collections, files and synthetic filters are defined once, in the committed
+// datasets.json that the loader reads
+const DATASETS = Object.fromEntries(
+  trustedDatasets.datasets.map(
+    ({
+      name,
+      database,
+      collection,
+      path,
+      requireValidator,
+      syntheticFilter
+    }) => [
+      name,
+      { database, collection, path, requireValidator, syntheticFilter }
+    ]
+  )
+)
+const DISEASE_RISKS_FILE = DATASETS['disease-risks'].path
+const WAHIS_OUTBREAKS_FILE = DATASETS['wahis-outbreaks'].path
 
 // WAHIS outbreak records are not generated here. They are the transformed
 // records from apha-insights-ingestion's synthetic data, which is expected
@@ -172,12 +188,8 @@ function buildManifest({
         description:
           'One risk record per disease, each with an assessment every week or two.',
         store: 'mongo',
-        path: DISEASE_RISKS_FILE,
-        database: DATABASE,
-        collection: 'disease_risks',
+        ...DATASETS['disease-risks'],
         schema: 'src/data/schemas/disease-risks.schema.json',
-        requireValidator: true,
-        syntheticFilter: { _id: { $regex: `^${ID_PREFIX}` } },
         files: 1,
         records: diseaseRisks.documents.length,
         counts: {
@@ -204,17 +216,11 @@ function buildManifest({
         description:
           'Transformed WAHIS outbreak records, one per outbreak, copied from the synthetic data in apha-insights-ingestion.',
         store: 'mongo',
+        ...DATASETS['wahis-outbreaks'],
         // null when the ingestion service's data has not been generated: the
         // loader then skips loading it, but still clears it
         path: wahisOutbreaks ? WAHIS_OUTBREAKS_FILE : null,
-        database: DATABASE,
-        collection: 'wahis_outbreaks',
         schema: 'src/data/schemas/wahis-outbreak.schema.json',
-        // The API does not create this collection or its validator yet
-        requireValidator: false,
-        syntheticFilter: {
-          'source.outbreakId': { $gte: WAHIS_SYNTHETIC_ID_FLOOR }
-        },
         files: wahisOutbreaks ? 1 : 0,
         records: outbreakStarts.length,
         derivedFrom: wahisOutbreaks?._derivedFrom ?? null,

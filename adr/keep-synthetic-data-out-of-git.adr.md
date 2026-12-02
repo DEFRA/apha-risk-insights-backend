@@ -32,9 +32,13 @@ generate the data on demand:
 - `npm run synthetic:seed` generates the data, then loads it into MongoDB.
   `npm run synthetic:clear` removes it again.
 - Every synthetic record carries a marker (an `_id` prefix, a `SYNTHETIC`
-  source or reference, a reserved id range), and the manifest records a
-  filter for each dataset. Seeding and clearing touch only documents that
+  source or reference, a reserved id range). The committed
+  `synthetic-data/datasets.json` holds each dataset's collection and the
+  filter that matches its synthetic documents; the loader never takes either
+  from a generated manifest. Seeding and clearing touch only documents that
   match that filter, unless `--wipe` is given.
+- The loader checks every data file and validator before its first write,
+  and puts back the documents it replaced if a load fails.
 - The seed script refuses to run with `ENVIRONMENT=prod`.
 - The tests build the data in memory and check it against the collection
   validators, so the generator cannot drift from the schemas unnoticed.
@@ -53,7 +57,8 @@ generate the data on demand:
   as a sibling and its synthetic data generated first. Without it, that
   dataset is left out and its tests are skipped, as in the test container.
 - Changes to the convention, or to the shared `output.js`, need coordinating
-  across repos.
+  across repos. The loader here now differs from the copy in
+  `apha-insights-ingestion`, which still reads filters from the manifest.
 - The production guard relies on `ENVIRONMENT` being set. Loading into a CDP
   environment still needs its own route (see
   `bridge-local-ingestion-to-cdp-via-mongodump.adr.md`).

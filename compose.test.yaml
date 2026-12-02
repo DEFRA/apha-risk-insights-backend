@@ -18,6 +18,8 @@ services:
       PORT: 3001
       NODE_ENV: test
       MONGO_URI: mongodb://mongo-test:27017/
+      # test/setup.js refuses to run against a database not named for testing
+      MONGO_DATABASE: apha-risk-insights-backend-test
     volumes:
       - ./test:/home/node/test
       - ./vitest.config.js:/home/node/vitest.config.js

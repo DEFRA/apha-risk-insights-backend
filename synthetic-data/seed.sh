@@ -20,8 +20,8 @@
 #   MONGO_URI       default: mongodb://localhost:27017/
 #   MONGO_DATABASE  default: the database named in manifest.json
 #
-# Start the API first: it applies the disease_risks validator, and the loader
-# refuses to load disease risks into a collection without one.
+# Start the API first: it applies the collection validators, and the loader
+# refuses to load into a collection without one.
 #
 # Uses mongosh if it is installed. Otherwise it runs mongosh from the mongo
 # image in a throwaway container.

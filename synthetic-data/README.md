@@ -23,9 +23,8 @@ exact counts.
 | `disease-risks`   | `disease_risks`   | One document per disease (FMD, ASF, HPAI, AHS, BTV), 93 assessments in all: one every 7 to 14 days for each disease. |
 | `wahis-outbreaks` | `wahis_outbreaks` | 164 WAHIS outbreak records: the transformed synthetic records from `apha-insights-ingestion`, with an `_id` added.   |
 
-The API does not create or read `wahis_outbreaks` yet (see
-`adr/validate-wahis-outbreaks-on-load-by-schema-version.adr.md`). The
-collection name is a placeholder that follows `disease_risks`.
+The API applies the validators for both collections on start up (see
+`adr/validate-wahis-outbreaks-on-load-by-schema-version.adr.md`).
 
 ## Commands
 
@@ -41,8 +40,8 @@ npm run synthetic:seed -- --wipe   # empty each collection first
 `apha-risk-insights-backend-development` image if node is not installed.
 `--no-generate` loads `data/` as it is.
 
-Start the API before seeding: it applies the `disease_risks` validator, and the
-loader refuses to load disease risks into a collection without one.
+Start the API before seeding: it applies the collection validators, and the
+loader refuses to load into a collection without one.
 `synthetic-data/seed.sh --help` lists the options and environment variables.
 
 Seeding leaves other documents alone. If `disease_risks` already holds a
@@ -62,6 +61,12 @@ six months of history.
   `raw.description` starts with `SYNTHETIC DATA`, and every `_id` starts with
   16 zeros.
 - Both data files have a top-level `_comment` notice.
+
+Seeding and clearing find the synthetic documents with the filters in the
+committed `datasets.json`, never the generated manifest. The WAHIS filter needs
+both the id range and the `SYNTHETIC-` reference, so a real outbreak with a
+high id is left alone. The loader checks every data file and validator before
+it changes anything, and puts the old documents back if a load fails.
 
 ## How the data is made up
 

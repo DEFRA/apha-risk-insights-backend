@@ -2,7 +2,8 @@ import { BSON } from 'mongodb'
 
 import {
   applyCollectionValidators,
-  DISEASE_RISKS_COLLECTION
+  DISEASE_RISKS_COLLECTION,
+  WAHIS_OUTBREAKS_COLLECTION
 } from '#/data/collections.js'
 import { getDb } from '#/data/db.js'
 import {
@@ -10,7 +11,6 @@ import {
   LEVEL_CHANGES,
   RISK_STATUSES
 } from '#/data/disease-risk-values.js'
-import wahisOutbreakValidator from '#/data/schemas/wahis-outbreak.schema.json' with { type: 'json' }
 import { buildDataset, DEFAULTS } from '../../../synthetic-data/generate.js'
 import {
   ID_PREFIX,
@@ -146,20 +146,16 @@ describe('synthetic data', () => {
     const docs = hasWahisOutbreaks ? documentsOf(wahisOutbreaksDataset) : []
 
     afterEach(async () => {
-      await getDb().collection(wahisOutbreaksDataset.collection).drop()
+      await clearCollections()
     })
 
     test('the WAHIS outbreak validator accepts every document', async () => {
-      const collection = await getDb().createCollection(
-        wahisOutbreaksDataset.collection,
-        {
-          validator: wahisOutbreakValidator,
-          validationLevel: 'strict',
-          validationAction: 'error'
-        }
-      )
+      const db = getDb()
+      await applyCollectionValidators(db)
 
-      const { insertedCount } = await collection.insertMany(docs)
+      const { insertedCount } = await db
+        .collection(WAHIS_OUTBREAKS_COLLECTION)
+        .insertMany(docs)
 
       expect(insertedCount).toBe(docs.length)
     })
