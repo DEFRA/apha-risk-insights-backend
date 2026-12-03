@@ -33,6 +33,7 @@
     "synthetic:generate": "node synthetic-data/generate.js",
     "synthetic:seed": "synthetic-data/seed.sh",
     "synthetic:clear": "synthetic-data/seed.sh --clear",
+    "synthetic:seed:mocks": "synthetic-data/mocks/seed-dev.sh",
     "test": "TZ=UTC vitest run --coverage",
     "test:watch": "TZ=UTC vitest"
   },

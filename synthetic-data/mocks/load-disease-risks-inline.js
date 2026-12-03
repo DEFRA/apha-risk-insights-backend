@@ -7,7 +7,10 @@
 // The RAW_DATA below is DUMMY DATA, copied from test/mocks/disease-risks.json.
 // None of it is a real APHA risk assessment.
 //
-// Usage: mongosh <mongo uri with database> --file load-disease-risks-inline.js
+// Usage: mongosh <mongo uri with database> --file synthetic-data/mocks/load-disease-risks-inline.js
+//
+// Or paste the whole file into an interactive mongosh session, e.g. in CDP
+// Terminal, where the repo is not available.
 //
 // Run the API first: it applies the collection's $jsonSchema validator on
 // start up, and this script refuses to load into a collection without one.

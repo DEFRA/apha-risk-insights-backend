@@ -5,7 +5,8 @@
 # so it reaches the dev `mongodb` service. Start the dev stack first
 # (`npm run docker:up:d`) so the API has applied the collection validator.
 #
-# Usage: ingestion/scripts/seed-dev.sh [data file, relative to the repo root]
+# Usage: npm run synthetic:seed:mocks [-- data file, relative to the repo root]
+#    or: synthetic-data/mocks/seed-dev.sh [data file, relative to the repo root]
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -23,4 +24,4 @@ docker run --rm \
   --volume "${REPO_ROOT}:/repo:ro" \
   --env "DATA_FILE=/repo/${DATA_FILE}" \
   "${MONGO_IMAGE}" \
-  mongosh "${MONGO_URI}" --quiet --file /repo/ingestion/scripts/load-disease-risks.js
+  mongosh "${MONGO_URI}" --quiet --file /repo/synthetic-data/mocks/load-disease-risks.js

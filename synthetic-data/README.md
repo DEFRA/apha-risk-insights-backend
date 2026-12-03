@@ -48,9 +48,17 @@ Seeding leaves other documents alone. If `disease_risks` already holds a
 document for a disease, there will be two, and the frontend expects one per
 disease. Use `--wipe`, or clear the collection first.
 
-`ingestion/scripts/seed-dev.sh` still loads the five small test mocks from
-`test/mocks/disease-risks.json`. Use that for the fixed test data, and this for
-six months of history.
+`npm run synthetic:seed:mocks` (`mocks/seed-dev.sh`) replaces everything in
+`disease_risks` with the five small test mocks from
+`test/mocks/disease-risks.json`. Use that for the fixed test data, and
+`synthetic:seed` for six months of history. To load a different Extended JSON
+file (documents under `documents`), pass its path relative to the repo root:
+`npm run synthetic:seed:mocks -- path/to/file.json`. It runs
+`mocks/load-disease-risks.js` with mongosh in a throwaway `mongo` container on
+the `apha-risk` network, so it needs the dev stack running.
+
+`mocks/load-disease-risks-inline.js` holds the same five mocks inline, for
+pasting into a mongosh session where the repo is not available.
 
 ## How records are marked
 
