@@ -1,9 +1,7 @@
 import { ObjectId } from 'mongodb'
 
-import {
-  applyCollectionValidators,
-  DISEASE_RISKS_COLLECTION
-} from '#/data/collections.js'
+import { applyCollectionValidators } from '#/data/collections.js'
+import { DISEASE_RISKS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import { clearCollections } from '../../helpers/mongo.js'
 import { getDiseaseRisk, getDiseaseRisks } from '../../mocks/disease-risks.js'

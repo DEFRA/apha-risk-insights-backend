@@ -13,7 +13,7 @@ import {
   createIngestionLog,
   completeIngestionLog
 } from '#/data/collections.js'
-import { DISEASE_NAMES } from '#/common/schemas/risk-extraction-schema.js'
+import { DISEASE_NAMES } from '#/constants/disease-names.js'
 import { buildPrompt } from '#/common/helpers/build-prompt.js'
 import { downloadObject } from '#/services/s3-document.js'
 import { extractText } from '#/services/pdf-text-extractor.js'

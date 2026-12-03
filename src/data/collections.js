@@ -2,9 +2,11 @@ import { randomUUID } from 'node:crypto'
 
 import diseaseRisksValidator from './schemas/disease-risks.schema.json' with { type: 'json' }
 import wahisOutbreakValidator from './schemas/wahis-outbreak.schema.json' with { type: 'json' }
+import {
+  DISEASE_RISKS_COLLECTION,
+  WAHIS_OUTBREAKS_COLLECTION
+} from '#/constants/collections.js'
 
-export const DISEASE_RISKS_COLLECTION = 'disease_risks'
-export const WAHIS_OUTBREAKS_COLLECTION = 'wahis_outbreaks'
 const INGESTION_LOGS_COLLECTION = 'ingestion-logs'
 
 const NAMESPACE_EXISTS = 48

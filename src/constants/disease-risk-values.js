@@ -1,4 +1,4 @@
-import diseaseRisksSchema from './schemas/disease-risks.schema.json' with { type: 'json' }
+import diseaseRisksSchema from '#/data/schemas/disease-risks.schema.json' with { type: 'json' }
 
 // Read allowed values from the $jsonSchema validator so the API and the
 // database share one definition

@@ -4,12 +4,11 @@ import { join } from 'node:path'
 
 import { BSON, ObjectId } from 'mongodb'
 
+import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
 import {
-  applyCollectionValidators,
   DISEASE_RISKS_COLLECTION,
-  ensureIndexes,
   WAHIS_OUTBREAKS_COLLECTION
-} from '#/data/collections.js'
+} from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import { buildDataset } from '../../../synthetic-data/generate.js'
 import { run } from '../../../synthetic-data/lib/load-mongo.cjs'

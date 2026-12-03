@@ -5,7 +5,7 @@ import {
   DISEASE_CODES,
   LEVEL_CHANGES,
   RISK_STATUSES
-} from '#/data/disease-risk-values.js'
+} from '#/constants/disease-risk-values.js'
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
 import { findRiskById, findRisks } from '#/repos/disease-risks.js'
 

@@ -5,11 +5,8 @@ import { parseArgs } from 'node:util'
 import { ObjectId } from 'mongodb'
 
 import { createLogger } from '#/common/helpers/logging/logger.js'
-import {
-  applyCollectionValidators,
-  ensureIndexes,
-  WAHIS_OUTBREAKS_COLLECTION
-} from '#/data/collections.js'
+import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
+import { WAHIS_OUTBREAKS_COLLECTION } from '#/constants/collections.js'
 import { closeMongo, connectMongo } from '#/data/db.js'
 
 const logger = createLogger()

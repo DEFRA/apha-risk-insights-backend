@@ -1,7 +1,5 @@
-import {
-  applyCollectionValidators,
-  DISEASE_RISKS_COLLECTION
-} from '#/data/collections.js'
+import { applyCollectionValidators } from '#/data/collections.js'
+import { DISEASE_RISKS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import {
   findDiseaseByCode,

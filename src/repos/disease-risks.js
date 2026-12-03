@@ -1,4 +1,4 @@
-import { DISEASE_RISKS_COLLECTION } from '#/data/collections.js'
+import { DISEASE_RISKS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 
 const RISK_SORT = { 'disease.code': 1, _id: 1 }
