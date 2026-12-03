@@ -28,7 +28,23 @@ function connectTestMongo() {
   })
 }
 
+// Tests delete every document in the database they use, so they only run
+// against a database named for testing. compose.test.yaml names one; a run on
+// the host must name one too, or it would empty the development database
+const TEST_DATABASE_SUFFIX = '-test'
+
+function assertTestDatabase() {
+  const name = config.get('mongo.databaseName')
+  if (!name.endsWith(TEST_DATABASE_SUFFIX)) {
+    throw new Error(
+      `Refusing to run tests against the "${name}" database. Run npm run docker:test, or set MONGO_DATABASE to a name ending in "${TEST_DATABASE_SUFFIX}".`
+    )
+  }
+}
+
 beforeAll(async () => {
+  assertTestDatabase()
+
   // Setup fetch mock
   fetchMock.enableMocks()
   global.fetch = fetchMock

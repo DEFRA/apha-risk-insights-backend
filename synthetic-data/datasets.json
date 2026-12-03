@@ -1,0 +1,28 @@
+{
+  "_comment": "The MongoDB datasets the loader may seed or clear, and the filter that finds each one's synthetic documents. Committed and reviewed: the loader takes collections and filters from here, never from a generated manifest.",
+  "datasets": [
+    {
+      "name": "disease-risks",
+      "database": "apha-risk-insights-backend",
+      "collection": "disease_risks",
+      "path": "data/mongo/disease_risks.json",
+      "optional": false,
+      "requireValidator": true,
+      "syntheticFilter": {
+        "_id": { "$regex": "^00000000-0000-4000-a000-" }
+      }
+    },
+    {
+      "name": "wahis-outbreaks",
+      "database": "apha-risk-insights-backend",
+      "collection": "wahis_outbreaks",
+      "path": "data/mongo/wahis_outbreaks.json",
+      "optional": true,
+      "requireValidator": true,
+      "syntheticFilter": {
+        "source.outbreakId": { "$gte": 9000000 },
+        "source.nationalReference": { "$regex": "^SYNTHETIC-" }
+      }
+    }
+  ]
+}

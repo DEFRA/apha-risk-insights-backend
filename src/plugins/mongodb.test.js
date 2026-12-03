@@ -1,6 +1,7 @@
 import { Db, MongoClient } from 'mongodb'
 import { LockManager } from 'mongo-locks'
 
+import { config } from '#/config.js'
 import { DISEASE_RISKS_COLLECTION } from '#/data/collections.js'
 import diseaseRisksValidator from '#/data/schemas/disease-risks.schema.json' with { type: 'json' }
 
@@ -22,11 +23,11 @@ describe('#mongoDb', () => {
     })
 
     test('MongoDb should have expected database name', () => {
-      expect(server.db.databaseName).toBe('apha-risk-insights-backend')
+      expect(server.db.databaseName).toBe(config.get('mongo.databaseName'))
     })
 
     test('MongoDb should have expected namespace', () => {
-      expect(server.db.namespace).toBe('apha-risk-insights-backend')
+      expect(server.db.namespace).toBe(config.get('mongo.databaseName'))
     })
 
     test('Should apply the disease_risks validator on start up', async () => {
