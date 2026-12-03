@@ -4,7 +4,9 @@
 // The file holds an object with the documents under `documents`. Any other
 // keys, such as `_comment`, are ignored.
 //
-// Usage: DATA_FILE=<path> mongosh <mongo uri with database> --file load-disease-risks.js
+// Usage: DATA_FILE=<path> mongosh <mongo uri with database> --file synthetic-data/mocks/load-disease-risks.js
+//
+// synthetic-data/mocks/seed-dev.sh runs this for you against the dev database.
 //
 // Run the API first: it applies the collection's $jsonSchema validator on
 // start up, and this script refuses to load into a collection without one.

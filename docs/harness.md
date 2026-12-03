@@ -60,7 +60,7 @@ There is one line per rule that fired:
 | `files`   | Files the rule fired on, where known                                                                       |
 | `detail`  | Extra context, such as the suppression comment that was found                                              |
 
-The harness rules are `suppression-comment`, `conventional-commits`, `protected-config`, `pr-size`, and `format` and `lint` from the pre-commit hook. See [Rules](#rules) for where each one runs.
+The harness rules are `suppression-comment`, `conventional-commits`, `protected-config`, `pr-size`, and `detect-secrets`, `format` and `lint` from the pre-commit hook. See [Rules](#rules) for where each one runs.
 
 `scripts/log-harness-event.js` writes the log, and every hook calls it. If writing fails, the hook carries on as normal. Nothing is logged in CI, or when `HARNESS_LOG=0` is set.
 

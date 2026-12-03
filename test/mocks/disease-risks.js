@@ -8,7 +8,7 @@ import diseaseRisksJson from './disease-risks.json' with { type: 'json' }
  *
  * `disease-risks.json` holds the documents under `documents`, next to a
  * `_comment` that marks them as dummy data. They are Extended JSON so the dev
- * seed script (`ingestion/scripts/seed-dev.sh`) can load the same data. This
+ * seed script (`synthetic-data/mocks/seed-dev.sh`) can load the same data. This
  * parses `{ "$date": ... }` into `Date` objects.
  * @returns {object[]} Fresh copies, safe to mutate
  */

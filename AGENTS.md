@@ -49,7 +49,7 @@ Not after every session, and not for problems that have not happened.
 - Only `floci` carried over from object-processor's AWS stack (future S3/SNS). No `redis`, `cdp-uploader`, messaging/outbox.
 - MongoDB always runs as a real container, for app and tests. No in-memory Mongo, ever.
 - OpenAPI docs are hand-rolled (no `hapi-swagger`), served via `/documentation`.
-- Python ingestion/processing lives in top-level `ingestion/`, dockerised separately, not part of the Node build.
+- This backend does not ingest data. Risk data arrives from `apha-insights-backoffice` by POST; WAHIS and other sources come from `apha-insights-ingestion` via the shared S3 bucket. See `adr/remove-ingestion-from-backend.adr.md`.
 - Prettier stays. Git hooks use husky, see [adr/use-husky-for-git-hooks.adr.md](adr/use-husky-for-git-hooks.adr.md). `.snyk` skipped.
 
 ## ADRs
@@ -65,9 +65,9 @@ error-handling strategy) in `adr/`.
 
 ## Contents
 
-| When you need to                           | Read                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Follow lint, hook, git and worktree rules  | [docs/conventions.md](docs/conventions.md)                                       |
-| See which rules fire, or propose a rule    | [docs/harness.md](docs/harness.md)                                               |
-| Understand why things are the way they are | [adr/](adr/)                                                                     |
-| Run the app or the ingestion locally       | [README.md](README.md), [docs/risk-pdf-ingestion.md](docs/risk-pdf-ingestion.md) |
+| When you need to                           | Read                                       |
+| ------------------------------------------ | ------------------------------------------ |
+| Follow lint, hook, git and worktree rules  | [docs/conventions.md](docs/conventions.md) |
+| See which rules fire, or propose a rule    | [docs/harness.md](docs/harness.md)         |
+| Understand why things are the way they are | [adr/](adr/)                               |
+| Run the app locally                        | [README.md](README.md)                     |

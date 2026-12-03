@@ -14,7 +14,6 @@ const maxDepth = 3
 
 // Code that was over the limits when they were added. Each limit is held at the file's
 // size then, so the file cannot grow. Lower or remove an entry when the file is split
-const ingestRiskPdfMaxFunctionLines = 62
 const createServerMaxFunctionLines = 42
 
 export default [
@@ -23,7 +22,12 @@ export default [
     linterOptions: { noInlineConfig: true }
   },
   {
-    ignores: ['coverage/**', '.cache/**', '.claude/worktrees/**']
+    ignores: [
+      'coverage/**',
+      '.cache/**',
+      '.claude/worktrees/**',
+      '.worktrees/**'
+    ]
   },
   ...neostandard({
     env: ['node', 'vitest'],
@@ -35,7 +39,7 @@ export default [
   {
     // mongosh scripts run inside the mongo shell, which provides these globals
     files: [
-      'ingestion/scripts/load-disease-risks*.js',
+      'synthetic-data/mocks/load-disease-risks.js',
       'synthetic-data/lib/*.mongosh.js'
     ],
     languageOptions: {
@@ -102,15 +106,6 @@ export default [
     // A describe callback counts as one function, so function length is not useful in tests
     files: testFiles,
     rules: { 'max-lines': ['error', { max: maxTestFileLines, ...countCode }] }
-  },
-  {
-    files: ['src/scripts/ingest-risk-pdf.js'],
-    rules: {
-      'max-lines-per-function': [
-        'error',
-        { max: ingestRiskPdfMaxFunctionLines, ...countCode }
-      ]
-    }
   },
   {
     files: ['src/server.js'],

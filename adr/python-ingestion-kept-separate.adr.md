@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by `remove-ingestion-from-backend.adr.md`.
 
 ## Context
 

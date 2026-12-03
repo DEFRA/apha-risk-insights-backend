@@ -34,7 +34,7 @@ const ESLINT_SAMPLE_PATTERNS = [
   'src/**/*.test.js',
   'test/**/*.test.js',
   'scripts/*.js',
-  'ingestion/scripts/*.js'
+  'synthetic-data/**/*.js'
 ]
 
 const READINGS = `How to read this:
