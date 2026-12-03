@@ -60,5 +60,6 @@ generate the data on demand:
   across repos. The loader here now differs from the copy in
   `apha-insights-ingestion`, which still reads filters from the manifest.
 - The production guard relies on `ENVIRONMENT` being set. Loading into a CDP
-  environment still needs its own route (see
-  `bridge-local-ingestion-to-cdp-via-mongodump.adr.md`).
+  environment still needs its own route (the `mongodump` bridge in
+  `bridge-local-ingestion-to-cdp-via-mongodump.adr.md` is superseded by
+  `remove-ingestion-from-backend.adr.md`).

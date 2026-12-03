@@ -21,7 +21,7 @@ Instructions for AI agents working on apha-risk-insights-backend.
 - Only `floci` carried over from object-processor's AWS stack (future S3/SNS). No `redis`, `cdp-uploader`, messaging/outbox.
 - MongoDB always runs as a real container, for app and tests. No in-memory Mongo, ever.
 - OpenAPI docs are hand-rolled (no `hapi-swagger`), served via `/documentation`.
-- Python ingestion/processing lives in top-level `ingestion/`, dockerised separately, not part of the Node build.
+- This backend does not ingest data. Risk data arrives from `apha-insights-backoffice` by POST; WAHIS and other sources come from `apha-insights-ingestion` via the shared S3 bucket. See `adr/remove-ingestion-from-backend.adr.md`.
 - Prettier stays. Husky removed. `.pre-commit-config.yaml` used instead. `.snyk` skipped.
 
 ## ADRs

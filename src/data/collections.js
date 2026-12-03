@@ -5,7 +5,6 @@ import wahisOutbreakValidator from './schemas/wahis-outbreak.schema.json' with {
 
 export const DISEASE_RISKS_COLLECTION = 'disease_risks'
 export const WAHIS_OUTBREAKS_COLLECTION = 'wahis_outbreaks'
-const INGESTION_LOGS_COLLECTION = 'ingestion-logs'
 
 const NAMESPACE_EXISTS = 48
 
@@ -98,37 +97,4 @@ export async function upsertDiseaseRisk(db, record, source) {
   await collection.replaceOne({ _id: doc._id }, doc, { upsert: true })
 
   return doc._id
-}
-
-/**
- * Record the start of an ingestion run.
- * @param {import('mongodb').Db} db - Connected database
- * @param {object} details - `bucket`, `key`, `modelId`, `region`
- * @returns {Promise<import('mongodb').ObjectId>} The new log's `_id`
- */
-export async function createIngestionLog(db, { bucket, key, modelId, region }) {
-  const { insertedId } = await db
-    .collection(INGESTION_LOGS_COLLECTION)
-    .insertOne({
-      bucket,
-      key,
-      modelId,
-      region,
-      status: 'pending',
-      startedAt: new Date()
-    })
-  return insertedId
-}
-
-/**
- * Record the outcome of an ingestion run.
- * @param {import('mongodb').Db} db - Connected database
- * @param {import('mongodb').ObjectId} logId - `_id` returned by `createIngestionLog`
- * @param {object} patch - Fields to set, e.g. `status`, `error`, `parsedRecordCount`
- * @returns {Promise<void>}
- */
-export async function completeIngestionLog(db, logId, patch) {
-  await db
-    .collection(INGESTION_LOGS_COLLECTION)
-    .updateOne({ _id: logId }, { $set: { ...patch, finishedAt: new Date() } })
 }

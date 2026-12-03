@@ -3,18 +3,11 @@ describe('#data/collections', () => {
   let applyCollectionValidators
   let ensureIndexes
   let upsertDiseaseRisk
-  let createIngestionLog
-  let completeIngestionLog
 
   beforeAll(async () => {
     const { getDb } = await import('#/data/db.js')
-    ;({
-      applyCollectionValidators,
-      ensureIndexes,
-      upsertDiseaseRisk,
-      createIngestionLog,
-      completeIngestionLog
-    } = await import('./collections.js'))
+    ;({ applyCollectionValidators, ensureIndexes, upsertDiseaseRisk } =
+      await import('./collections.js'))
 
     db = getDb()
     await applyCollectionValidators(db)
@@ -23,7 +16,6 @@ describe('#data/collections', () => {
 
   afterEach(async () => {
     await db.collection('disease_risks').deleteMany({})
-    await db.collection('ingestion-logs').deleteMany({})
   })
 
   describe('upsertDiseaseRisk', () => {
@@ -95,30 +87,6 @@ describe('#data/collections', () => {
         .collection('disease_risks')
         .countDocuments({ 'disease.code': 'HPAI' })
       expect(count).toBe(2)
-    })
-  })
-
-  describe('ingestion logs', () => {
-    test('creates a pending log then completes it', async () => {
-      const logId = await createIngestionLog(db, {
-        bucket: 'b',
-        key: 'k',
-        modelId: 'm',
-        region: 'eu-west-2'
-      })
-
-      let stored = await db.collection('ingestion-logs').findOne({ _id: logId })
-      expect(stored.status).toBe('pending')
-
-      await completeIngestionLog(db, logId, {
-        status: 'success',
-        parsedRecordCount: 2
-      })
-
-      stored = await db.collection('ingestion-logs').findOne({ _id: logId })
-      expect(stored.status).toBe('success')
-      expect(stored.parsedRecordCount).toBe(2)
-      expect(stored.finishedAt).toBeInstanceOf(Date)
     })
   })
 })
