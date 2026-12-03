@@ -16,10 +16,12 @@ export const toJson = (body) => `${JSON.stringify(body, null, 2)}\n`
 
 async function writeFiles(root, files) {
   await rm(join(root, DATA_DIR), { recursive: true, force: true })
-  for (const [path, content] of files) {
-    await mkdir(dirname(join(root, path)), { recursive: true })
-    await writeFile(join(root, path), content)
-  }
+  await Promise.all(
+    [...files].map(async ([path, content]) => {
+      await mkdir(dirname(join(root, path)), { recursive: true })
+      await writeFile(join(root, path), content)
+    })
+  )
 }
 
 /**

@@ -44,13 +44,13 @@ mode=seed
 generate=true
 only=
 wipe=
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --clear) mode=clear ;;
     --wipe) wipe=1 ;;
     --no-generate) generate=false ;;
     --only)
-      [ $# -ge 2 ] || die "--only needs a dataset name"
+      [[ $# -ge 2 ]] || die "--only needs a dataset name"
       only="$2"
       shift
       ;;
@@ -65,38 +65,41 @@ while [ $# -gt 0 ]; do
 done
 
 # Synthetic data must never reach production
-[ "${ENVIRONMENT:-local}" != prod ] || die "Refusing to run with ENVIRONMENT=prod"
+[[ "${ENVIRONMENT:-local}" != prod ]] || die "Refusing to run with ENVIRONMENT=prod"
 
 generate_data() {
-  if [ -z "${SYNTHETIC_USE_DOCKER:-}" ] && command -v node >/dev/null 2>&1; then
-    node "$DIR/generate.js" --wahis-from "$WAHIS_FROM"
+  if [[ -z "${SYNTHETIC_USE_DOCKER:-}" ]] && command -v node >/dev/null 2>&1; then
+    node "$DIR/generate.js"
     return
   fi
   command -v docker >/dev/null 2>&1 || die "Install node or Docker to generate the data"
   docker image inspect "$DEV_IMAGE" >/dev/null 2>&1 ||
     die "No $DEV_IMAGE image. Install node, or run npm run docker:build"
-  # The generator needs only node. The ingestion folder may not exist, in
-  # which case the WAHIS outbreaks are left out
+  # The generator needs only node. Both repos are mounted side by side, as
+  # the generator expects. The ingestion folder may not exist, in which case
+  # the WAHIS outbreaks are left out
+  local repos=/repos
   local wahis_volume=()
-  [ ! -d "$WAHIS_FROM" ] || wahis_volume=(--volume "$WAHIS_FROM:/wahis:ro")
+  [[ ! -d "$WAHIS_FROM" ]] ||
+    wahis_volume=(--volume "$WAHIS_FROM:$repos/apha-insights-ingestion/synthetic-data:ro")
   docker run --rm \
     --user "$(id -u):$(id -g)" \
-    --volume "$DIR:/synthetic-data" \
+    --volume "$DIR:$repos/apha-risk-insights-backend/synthetic-data" \
     ${wahis_volume[@]+"${wahis_volume[@]}"} \
     --entrypoint node \
-    "$DEV_IMAGE" /synthetic-data/generate.js --wahis-from /wahis
+    "$DEV_IMAGE" "$repos/apha-risk-insights-backend/synthetic-data/generate.js"
 }
 
 # Clearing reads the dataset list from the manifest, so generate for that too
-if [ "$generate" = true ]; then
+if [[ "$generate" = true ]]; then
   generate_data
 fi
 
-[ -f "$DIR/manifest.json" ] || die "No manifest in $DIR. Run npm run synthetic:generate"
+[[ -f "$DIR/manifest.json" ]] || die "No manifest in $DIR. Run npm run synthetic:generate"
 
 export SYNTHETIC_MODE="$mode" SYNTHETIC_ONLY="$only" SYNTHETIC_WIPE="$wipe"
 
-if command -v mongosh >/dev/null 2>&1 && [ -z "${SYNTHETIC_USE_DOCKER:-}" ]; then
+if command -v mongosh >/dev/null 2>&1 && [[ -z "${SYNTHETIC_USE_DOCKER:-}" ]]; then
   SYNTHETIC_DIR="$DIR" mongosh "$MONGO_URI" --quiet --file "$DIR/$LOADER"
 else
   command -v docker >/dev/null 2>&1 || die "Install mongosh or Docker"

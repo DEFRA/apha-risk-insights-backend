@@ -17,6 +17,10 @@ const STATUSES = ['negligible', 'very low', 'low', 'medium', 'high']
 const DAYS_PER_TREND_STEP = 30
 const MIN_GAP_DAYS = 7
 const MAX_GAP_DAYS = 14
+// Chance an assessment moves one level towards the trend, when it is not there
+const MOVE_TOWARDS_TREND_CHANCE = 0.7
+// Digits after ID_PREFIX, making up the last group of a UUID
+const ID_SUFFIX_LENGTH = 12
 
 // `trend` is the level each disease heads towards in each 30 days of the
 // window, oldest first. The last entry repeats if the window is longer.
@@ -76,10 +80,10 @@ export function generateDiseaseRisks({ random, from, anchor }) {
       source: `${SOURCE_MARKER}${source}`
     })
     // Newest first: the latest is the current risk, the rest are history
-    const [risk, ...riskHistory] = assessments.reverse()
+    const [risk, ...riskHistory] = assessments.toReversed()
 
     return {
-      _id: `${ID_PREFIX}${String(index + 1).padStart(12, '0')}`,
+      _id: `${ID_PREFIX}${String(index + 1).padStart(ID_SUFFIX_LENGTH, '0')}`,
       disease,
       ...(strain ? { strain } : {}),
       risk,
@@ -106,12 +110,7 @@ function buildAssessments({ random, from, anchor, trend, source }) {
     const target = STATUSES.indexOf(
       trend[Math.min(Math.max(step, 0), trend.length - 1)]
     )
-    if (previous === null) {
-      level = target
-    } else if (target !== previous && random.chance(0.7)) {
-      // Move one level at a time towards the trend
-      level = previous + Math.sign(target - previous)
-    }
+    level = nextLevel(random, previous, target)
 
     return {
       status: STATUSES[level],
@@ -121,6 +120,17 @@ function buildAssessments({ random, from, anchor, trend, source }) {
       date_reported: { $date: `${date}T00:00:00.000Z` }
     }
   })
+}
+
+/** Move one level at a time towards the trend, and not every time */
+function nextLevel(random, previous, target) {
+  if (previous === null) {
+    return target
+  }
+  if (target !== previous && random.chance(MOVE_TOWARDS_TREND_CHANCE)) {
+    return previous + Math.sign(target - previous)
+  }
+  return previous
 }
 
 function levelChange(previous, level) {

@@ -77,7 +77,7 @@ it changes anything, and puts the old documents back if a load fails.
   assessment before.
 - **WAHIS outbreaks.** Not generated here. `generate.js` copies them from the
   data generated in the sibling `apha-insights-ingestion/synthetic-data`
-  folder (or `--wahis-from`), so generate there first; `npm run seed` in
+  folder, so generate there first; `npm run seed` in
   apha-incubator-core does them in that order. Without that data, this
   dataset is left out: seeding loads disease risks only and says so, and the
   test skips its WAHIS checks (as it does in the test container).

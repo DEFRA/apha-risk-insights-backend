@@ -97,12 +97,20 @@ async function prepare({ dir, dataset, database, mode, parseEjson, log }) {
   return { ...plan, documents }
 }
 
+/** Call `fn` on each item in turn, waiting for each before the next */
+function inSequence(items, fn) {
+  return items.reduce(
+    (previous, item) => previous.then(() => fn(item)),
+    Promise.resolve()
+  )
+}
+
 /** Insert one at a time, recording each `_id` in `inserted` as it lands */
 async function insertAll(collection, documents, inserted = []) {
-  for (const document of documents) {
+  await inSequence(documents, async (document) => {
     await collection.insertOne(document)
     inserted.push(document._id)
-  }
+  })
   return inserted
 }
 
@@ -165,25 +173,28 @@ async function run({
     ({ name }) => !only || name === only
   )
   if (datasets.length === 0) {
-    throw new Error(`No MongoDB dataset${only ? ` named ${only}` : ''}`)
+    const named = only ? ` named ${only}` : ''
+    throw new Error(`No MongoDB dataset${named}`)
   }
 
-  const plans = []
-  for (const dataset of datasets) {
-    const plan = await prepare({
-      dir,
-      dataset,
-      database: getDatabase(database || dataset.database),
-      mode,
-      parseEjson,
-      log
-    })
-    if (plan) {
-      plans.push(plan)
-    }
-  }
+  // Checking writes nothing, so every dataset can be checked at once
+  const plans = (
+    await Promise.all(
+      datasets.map((dataset) =>
+        prepare({
+          dir,
+          dataset,
+          database: getDatabase(database || dataset.database),
+          mode,
+          parseEjson,
+          log
+        })
+      )
+    )
+  ).filter(Boolean)
 
-  for (const plan of plans) {
+  // One dataset at a time, so a failure stops before the next is touched
+  await inSequence(plans, async (plan) => {
     if (mode === 'clear') {
       const { deletedCount } = await plan.collection.deleteMany(
         wipe ? {} : plan.dataset.syntheticFilter
@@ -192,7 +203,7 @@ async function run({
     } else {
       await replace(plan, wipe, log)
     }
-  }
+  })
 }
 
 module.exports = { run, readDatasets }

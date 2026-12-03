@@ -4,6 +4,10 @@
 // synthetic-data folder: change them together.
 
 const DAY_MS = 24 * 60 * 60 * 1000
+// mulberry32's state increment
+const MULBERRY32_INCREMENT = 0x6d2b79f5
+// Length of "YYYY-MM"
+const YEAR_MONTH_LENGTH = 7
 
 /**
  * Seeded pseudo-random source (mulberry32). Not for anything security related.
@@ -14,7 +18,7 @@ export function createRandom(seed) {
 
   /** @returns {number} A float in [0, 1) */
   const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0
+    state = (state + MULBERRY32_INCREMENT) >>> 0
     let t = state
     t = Math.imul(t ^ (t >>> 15), t | 1)
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
@@ -73,9 +77,10 @@ export function subtractMonths(date, months) {
 /** Every "YYYY-MM" from the month of `from` to the month of `to`, inclusive */
 export function monthsBetween(from, to) {
   const months = []
-  const cursor = new Date(`${from.slice(0, 7)}-01T00:00:00Z`)
-  while (cursor.toISOString().slice(0, 7) <= to.slice(0, 7)) {
-    months.push(cursor.toISOString().slice(0, 7))
+  const yearMonth = (date) => date.slice(0, YEAR_MONTH_LENGTH)
+  const cursor = new Date(`${yearMonth(from)}-01T00:00:00Z`)
+  while (yearMonth(cursor.toISOString()) <= yearMonth(to)) {
+    months.push(yearMonth(cursor.toISOString()))
     cursor.setUTCMonth(cursor.getUTCMonth() + 1)
   }
   return months

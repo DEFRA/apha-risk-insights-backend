@@ -22,8 +22,15 @@ if (!dir) {
 }
 const { run } = require(path.resolve(dir, 'lib/load-mongo.cjs'))
 
-// mongosh does not allow await in a --file script, so chain the promise.
-// mongosh waits for it, and quit(1) makes a failure fail seed.sh
+// mongosh does not allow await in a --file script (checked with mongosh
+// 2.14), so chain the promise. mongosh waits for it, and quit(1) makes a
+// failure fail seed.sh. NOSONAR below: Sonar's "prefer top-level await"
+// does not apply, as top-level await is a syntax error here
+function fail(error) {
+  print(`Error: ${error.message}`)
+  quit(1)
+}
+
 run({
   dir,
   getDatabase: (name) => db.getSiblingDB(name),
@@ -33,7 +40,4 @@ run({
   wipe: process.env.SYNTHETIC_WIPE === '1',
   database: process.env.MONGO_DATABASE,
   log: print
-}).catch((error) => {
-  print(`Error: ${error.message}`)
-  quit(1)
-})
+}).catch(fail) // NOSONAR
