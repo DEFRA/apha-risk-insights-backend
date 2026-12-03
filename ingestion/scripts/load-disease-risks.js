@@ -9,8 +9,6 @@
 // Run the API first: it applies the collection's $jsonSchema validator on
 // start up, and this script refuses to load into a collection without one.
 
-/* global db, EJSON, print */
-
 const fs = require('node:fs')
 
 const COLLECTION = 'disease_risks'

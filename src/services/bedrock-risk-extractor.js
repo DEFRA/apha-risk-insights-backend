@@ -2,11 +2,20 @@ import { InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime'
 
 import { riskExtractionSchema } from '#/common/schemas/risk-extraction-schema.js'
 
-const CODE_FENCE_PATTERN = /^```(?:json)?\s*([\s\S]*?)\s*```$/
+const CODE_FENCE = '```'
 
+// Removes a markdown code fence, with an optional json language tag, from around the text
 function stripCodeFence(text) {
-  const match = CODE_FENCE_PATTERN.exec(text.trim())
-  return match ? match[1] : text.trim()
+  const trimmed = text.trim()
+  const isFenced =
+    trimmed.length >= CODE_FENCE.length * 2 &&
+    trimmed.startsWith(CODE_FENCE) &&
+    trimmed.endsWith(CODE_FENCE)
+  if (!isFenced) {
+    return trimmed
+  }
+  const inner = trimmed.slice(CODE_FENCE.length, -CODE_FENCE.length)
+  return inner.replace(/^json/, '').trim()
 }
 
 export async function extractRiskData(

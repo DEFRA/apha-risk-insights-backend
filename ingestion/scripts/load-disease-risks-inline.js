@@ -12,8 +12,6 @@
 // Run the API first: it applies the collection's $jsonSchema validator on
 // start up, and this script refuses to load into a collection without one.
 
-/* global db, EJSON, print */
-
 // Everything is wrapped in one block so it also works pasted into an
 // interactive mongosh session: pasted input runs statement by statement,
 // so a top-level throw would not stop the delete and insert below. The

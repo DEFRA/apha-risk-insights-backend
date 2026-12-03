@@ -73,6 +73,23 @@ describe('#extractRiskData', () => {
     expect(records).toHaveLength(1)
   })
 
+  test('strips a code fence with no language tag', async () => {
+    const fenced = '```\n' + JSON.stringify([validRecord]) + '\n```'
+    const bedrockClient = {
+      send: vi.fn().mockResolvedValue({
+        body: encodeResponse({ content: [{ text: fenced }] })
+      })
+    }
+
+    const { records } = await extractRiskData(bedrockClient, {
+      modelId: 'test-model',
+      maxTokens: 100,
+      prompt: 'prompt text'
+    })
+
+    expect(records).toHaveLength(1)
+  })
+
   test('throws when the response is not valid JSON', async () => {
     const bedrockClient = {
       send: vi.fn().mockResolvedValue({

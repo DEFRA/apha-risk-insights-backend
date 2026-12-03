@@ -12,8 +12,6 @@
 //   SYNTHETIC_WIPE   1 to delete every document in each collection first
 //   MONGO_DATABASE   overrides each dataset's database
 
-/* global db, EJSON, print, quit */
-
 const path = require('node:path')
 
 const dir = process.env.SYNTHETIC_DIR
@@ -24,8 +22,8 @@ const { run } = require(path.resolve(dir, 'lib/load-mongo.cjs'))
 
 // mongosh does not allow await in a --file script (checked with mongosh
 // 2.14), so chain the promise. mongosh waits for it, and quit(1) makes a
-// failure fail seed.sh. NOSONAR below: Sonar's "prefer top-level await"
-// does not apply, as top-level await is a syntax error here
+// failure fail seed.sh. Top-level await is a syntax error here, so Sonar's
+// "prefer top-level await" rule does not apply
 function fail(error) {
   print(`Error: ${error.message}`)
   quit(1)
@@ -40,4 +38,4 @@ run({
   wipe: process.env.SYNTHETIC_WIPE === '1',
   database: process.env.MONGO_DATABASE,
   log: print
-}).catch(fail) // NOSONAR
+}).catch(fail)
