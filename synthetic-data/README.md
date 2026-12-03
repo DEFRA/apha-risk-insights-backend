@@ -57,9 +57,6 @@ file (documents under `documents`), pass its path relative to the repo root:
 `mocks/load-disease-risks.js` with mongosh in a throwaway `mongo` container on
 the `apha-risk` network, so it needs the dev stack running.
 
-`mocks/load-disease-risks-inline.js` holds the same five mocks inline, for
-pasting into a mongosh session where the repo is not available.
-
 ## How records are marked
 
 - `disease_risks`: every `_id` starts with `00000000-0000-4000-a000-`, and

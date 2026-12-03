@@ -34,7 +34,10 @@ services send or publish to it.
   Bedrock, PDF and S3 services, the `ingestion-logs` code, and the `bedrock`,
   `s3` and `ingestion` config.
 - We keep the dev seed scripts for the fixed mock data, moved to
-  `synthetic-data/mocks/`.
+  `synthetic-data/mocks/`. They read `test/mocks/disease-risks.json` and hold
+  no data of their own. We delete the inline copy of the mocks that was kept
+  for pasting into mongosh in CDP Terminal: deployed environments get risk
+  data through the POST route instead.
 - We keep `npm run load:wahis` as the manual WAHIS load until the shared S3
   reader exists.
 
