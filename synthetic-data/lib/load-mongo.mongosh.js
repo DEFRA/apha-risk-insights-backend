@@ -18,24 +18,26 @@ const dir = process.env.SYNTHETIC_DIR
 if (!dir) {
   throw new Error('Set SYNTHETIC_DIR to the synthetic-data folder')
 }
-const { run } = require(path.resolve(dir, 'lib/load-mongo.cjs'))
+const { runOrFail } = require(path.resolve(dir, 'lib/load-mongo.cjs'))
 
 // mongosh does not allow await in a --file script (checked with mongosh
-// 2.14), so chain the promise. mongosh waits for it, and quit(1) makes a
-// failure fail seed.sh. Top-level await is a syntax error here, so Sonar's
-// "prefer top-level await" rule does not apply
+// 2.14), so runOrFail handles the error. mongosh waits for the promise, and
+// quit(1) makes a failure fail seed.sh
 function fail(error) {
   print(`Error: ${error.message}`)
   quit(1)
 }
 
-run({
-  dir,
-  getDatabase: (name) => db.getSiblingDB(name),
-  parseEjson: (text) => EJSON.parse(text),
-  mode: process.env.SYNTHETIC_MODE || 'seed',
-  only: process.env.SYNTHETIC_ONLY,
-  wipe: process.env.SYNTHETIC_WIPE === '1',
-  database: process.env.MONGO_DATABASE,
-  log: print
-}).catch(fail)
+runOrFail(
+  {
+    dir,
+    getDatabase: (name) => db.getSiblingDB(name),
+    parseEjson: (text) => EJSON.parse(text),
+    mode: process.env.SYNTHETIC_MODE || 'seed',
+    only: process.env.SYNTHETIC_ONLY,
+    wipe: process.env.SYNTHETIC_WIPE === '1',
+    database: process.env.MONGO_DATABASE,
+    log: print
+  },
+  fail
+)

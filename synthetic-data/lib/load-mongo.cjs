@@ -206,4 +206,15 @@ async function run({
   })
 }
 
-module.exports = { run, readDatasets }
+/**
+ * Runs the loader and hands any error to onError. For mongosh, which does not
+ * allow top-level await in a --file script, so the caller cannot await run
+ * @param {Parameters<typeof run>[0]} options
+ * @param {(error: Error) => void} onError
+ * @returns {Promise<void>}
+ */
+function runOrFail(options, onError) {
+  return run(options).catch(onError)
+}
+
+module.exports = { run, runOrFail, readDatasets }
