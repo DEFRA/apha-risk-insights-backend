@@ -11,7 +11,7 @@ export default defineConfig({
       clean: false,
       reportsDirectory: './coverage',
       reporter: ['text', 'lcov'],
-      include: ['src/**/*.js'],
+      include: ['src/**/*.js', 'scripts/**/*.js'],
       exclude: [...configDefaults.exclude, 'coverage', '.sonarlint']
     },
     setupFiles: ['test/setup.js'],
