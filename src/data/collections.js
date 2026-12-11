@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto'
 
 import diseaseRisksValidator from './schemas/disease-risks.schema.json' with { type: 'json' }
 import wahisOutbreakValidator from './schemas/wahis-outbreak.schema.json' with { type: 'json' }
-
-export const DISEASE_RISKS_COLLECTION = 'disease_risks'
-export const WAHIS_OUTBREAKS_COLLECTION = 'wahis_outbreaks'
+import {
+  DISEASE_RISKS_COLLECTION,
+  WAHIS_OUTBREAKS_COLLECTION
+} from '#/constants/collections.js'
 
 const NAMESPACE_EXISTS = 48
 
@@ -52,10 +53,10 @@ export async function applyCollectionValidators(db) {
 export async function ensureIndexes(db) {
   await db
     .collection(DISEASE_RISKS_COLLECTION)
-    .createIndex({ 'disease.code': 1, strain: 1 })
+    .createIndexes([{ key: { 'disease.code': 1, strain: 1 } }])
   await db
     .collection(WAHIS_OUTBREAKS_COLLECTION)
-    .createIndex({ 'source.outbreakId': 1 }, { unique: true })
+    .createIndexes([{ key: { 'source.outbreakId': 1 }, unique: true }])
 }
 
 /**

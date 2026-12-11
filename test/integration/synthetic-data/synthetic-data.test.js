@@ -1,16 +1,16 @@
 import { BSON } from 'mongodb'
 
+import { applyCollectionValidators } from '#/data/collections.js'
 import {
-  applyCollectionValidators,
   DISEASE_RISKS_COLLECTION,
   WAHIS_OUTBREAKS_COLLECTION
-} from '#/data/collections.js'
+} from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import {
   DISEASE_CODES,
   LEVEL_CHANGES,
   RISK_STATUSES
-} from '#/data/disease-risk-values.js'
+} from '#/constants/disease-risk-values.js'
 import { buildDataset, DEFAULTS } from '../../../synthetic-data/generate.js'
 import {
   ID_PREFIX,

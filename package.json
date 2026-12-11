@@ -23,8 +23,7 @@
     "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
     "check:all": "npm run security-audit && npm run format:check && npm run lint && npm test",
     "load:wahis": "node --env-file-if-exists=.env src/scripts/load-wahis-outbreaks.js",
-    "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
-    "lint:fix": "npm run lint -- --fix",
+    "lint": "run-s lint:js lint:sh lint:suppressions",
     "security-audit": "npm audit --audit-level=critical",
     "server:debug": "node --watch --inspect-brk=0.0.0.0 $([ -f .env ] && echo --env-file=.env) ./src",
     "server:watch": "node --watch --inspect=0.0.0.0 $([ -f .env ] && echo --env-file=.env) ./src",
@@ -34,10 +33,18 @@
     "synthetic:clear": "synthetic-data/seed.sh --clear",
     "synthetic:seed:mocks": "synthetic-data/mocks/seed-dev.sh",
     "test": "TZ=UTC vitest run --coverage",
-    "test:watch": "TZ=UTC vitest"
+    "test:watch": "TZ=UTC vitest",
+    "lint:js": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
+    "lint:js:fix": "npm run lint:js -- --fix",
+    "lint:sh": "scripts/lint-shell.sh",
+    "lint:suppressions": "scripts/check-suppressions.sh",
+    "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
+    "prepare": "npm run setup:husky",
+    "harness:report": "node scripts/harness-report.js"
   },
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*",
+    "#scripts/*": "./scripts/*"
   },
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",
@@ -58,15 +65,17 @@
     "hapi-pulse": "4.0.0",
     "joi": "18.3.2",
     "mongo-locks": "3.2.0",
-    "mongodb": "7.6.0",
+    "mongodb": "7.8.0",
     "pino": "10.3.1",
     "pino-pretty": "13.1.3",
     "swagger-ui-dist": "5.18.3"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "5.0.3",
-    "eslint": "9.39.5",
-    "neostandard": "0.13.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "husky": "9.1.7",
+    "neostandard": "0.14.1",
     "npm-run-all": "4.1.5",
     "postcss": "8.5.28",
     "prettier": "3.9.6",

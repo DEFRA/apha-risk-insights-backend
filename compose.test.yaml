@@ -28,6 +28,9 @@ services:
       # The synthetic data test builds the data with this folder's generator
       - ./synthetic-data:/home/node/synthetic-data
       - ./package.json:/home/node/package.json
+      # The harness tests run the git hooks and the scripts they call
+      - ./scripts:/home/node/scripts:ro
+      - ./.husky:/home/node/.husky:ro
 
   mongo-test:
     extends:

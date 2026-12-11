@@ -2,7 +2,7 @@ import { Db, MongoClient } from 'mongodb'
 import { LockManager } from 'mongo-locks'
 
 import { config } from '#/config.js'
-import { DISEASE_RISKS_COLLECTION } from '#/data/collections.js'
+import { DISEASE_RISKS_COLLECTION } from '#/constants/collections.js'
 import diseaseRisksValidator from '#/data/schemas/disease-risks.schema.json' with { type: 'json' }
 
 describe('#mongoDb', () => {

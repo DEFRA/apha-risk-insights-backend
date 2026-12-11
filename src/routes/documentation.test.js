@@ -42,34 +42,18 @@ describe('Documentation routes', () => {
   })
 
   describe('GET /documentation/{asset}', () => {
-    test('returns swagger-ui.css', async () => {
+    test.each([
+      ['swagger-ui.css', 'text/css'],
+      ['swagger-ui-bundle.js', 'javascript'],
+      ['swagger-ui-standalone-preset.js', 'javascript']
+    ])('returns %s', async (asset, contentType) => {
       const response = await server.inject({
         method: 'GET',
-        url: '/documentation/swagger-ui.css'
+        url: `/documentation/${asset}`
       })
 
       expect(response.statusCode).toBe(200)
-      expect(response.headers['content-type']).toContain('text/css')
-    })
-
-    test('returns swagger-ui-bundle.js', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: '/documentation/swagger-ui-bundle.js'
-      })
-
-      expect(response.statusCode).toBe(200)
-      expect(response.headers['content-type']).toContain('javascript')
-    })
-
-    test('returns swagger-ui-standalone-preset.js', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: '/documentation/swagger-ui-standalone-preset.js'
-      })
-
-      expect(response.statusCode).toBe(200)
-      expect(response.headers['content-type']).toContain('javascript')
+      expect(response.headers['content-type']).toContain(contentType)
     })
 
     test('returns 404 for unknown assets', async () => {

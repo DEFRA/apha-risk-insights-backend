@@ -1,0 +1,16 @@
+# shellcheck shell=sh
+# Checks for secrets, then formatting, then lint. A failure is recorded in the harness event log, see docs/harness.md
+
+log_failure() {
+  node scripts/log-harness-event.js --layer git-hook --check pre-commit --outcome rejected --rule "$1" </dev/null 2>/dev/null
+}
+
+# detect-secrets is a Python tool, so it is optional locally. Install it with: pipx install detect-secrets
+if command -v detect-secrets-hook >/dev/null; then
+  git diff --cached --name-only --diff-filter=ACM -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline || { log_failure detect-secrets; exit 1; }
+else
+  echo "detect-secrets is not installed, so staged files were not checked for secrets. Install it with: pipx install detect-secrets" >&2
+fi
+
+npm run format:check || { log_failure format; exit 1; }
+npm run lint || { log_failure lint; exit 1; }

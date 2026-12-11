@@ -1,0 +1,33 @@
+name: Check Pull Request Size
+
+# Its own workflow, so adding or removing the large-pr label re-runs only this check.
+# `edited` covers a stacked pull request moving to main when the one below it merges
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+      - labeled
+      - unlabeled
+
+jobs:
+  pr-size:
+    name: Check pull request size
+    runs-on: ubuntu-latest
+    steps:
+      # The PR head, not GitHub's merge commit, so the check measures the Files changed diff
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # The diff needs the base branch's history
+
+      # A person adds the large-pr label to a change that cannot be split, such as a rename or an upgrade
+      - name: Compare with the base branch
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'large-pr') }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: scripts/check-diff-size.sh "$BASE_SHA" "$HEAD_SHA"

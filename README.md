@@ -52,22 +52,14 @@ npm install
 
 ### Git hooks
 
-Git hooks are managed by [pre-commit](https://pre-commit.com/) (see
-[.pre-commit-config.yaml](./.pre-commit-config.yaml)). On commit they run
-[detect-secrets](https://github.com/Yelp/detect-secrets), ESLint (with `--fix`)
-and Prettier.
+`npm install` sets up two git hooks with husky. The pre-commit hook runs [detect-secrets](https://github.com/Yelp/detect-secrets) when it is installed, then `npm run format:check` and `npm run lint`. The commit-msg hook rejects messages that do not follow [Conventional Commits](https://www.conventionalcommits.org/). Tests and the dependency audit run in CI. See [adr/use-husky-for-git-hooks.adr.md](adr/use-husky-for-git-hooks.adr.md).
 
-Install pre-commit, then install the hooks once after cloning:
+`npm run lint` checks shell scripts with [ShellCheck](https://www.shellcheck.net/). Install it with `brew install shellcheck`, and detect-secrets with `pipx install detect-secrets`. Without them, those checks are skipped locally with a warning. ShellCheck still runs in CI.
 
-```bash
-pip install pre-commit   # or: pipx install pre-commit
-pre-commit install
-```
-
-To run the hooks against every file without committing:
+If the hooks are missing, for example in a clone made before this change, set them up with:
 
 ```bash
-pre-commit run --all-files
+npm run setup:husky
 ```
 
 To run the full check suite (security audit, format check, lint and tests)
@@ -87,7 +79,7 @@ pip install detect-secrets
 detect-secrets scan > .secrets.baseline
 ```
 
-If the hook flags a false positive, update the baseline with
+If the pre-commit hook flags a false positive, update the baseline with
 `detect-secrets scan --baseline .secrets.baseline` and commit the result.
 
 ### Development

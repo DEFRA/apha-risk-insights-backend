@@ -4,15 +4,14 @@ import { join } from 'node:path'
 
 import { BSON, ObjectId } from 'mongodb'
 
+import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
 import {
-  applyCollectionValidators,
   DISEASE_RISKS_COLLECTION,
-  ensureIndexes,
   WAHIS_OUTBREAKS_COLLECTION
-} from '#/data/collections.js'
+} from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import { buildDataset } from '../../../synthetic-data/generate.js'
-import { run } from '../../../synthetic-data/lib/load-mongo.cjs'
+import { run, runOrFail } from '../../../synthetic-data/lib/load-mongo.cjs'
 import { getDiseaseRisk } from '../../mocks/disease-risks.js'
 import { getWahisOutbreak } from '../../mocks/wahis-outbreak.js'
 
@@ -237,5 +236,17 @@ describe('synthetic data loader', () => {
     await load({ mode: 'clear' })
 
     expect(await diseaseRisks.find().toArray()).toEqual([realRisk])
+  })
+})
+
+describe('runOrFail', () => {
+  test('hands an error to onError instead of rejecting', async () => {
+    const onError = vi.fn()
+
+    await runOrFail({ dir: SYNTHETIC_DIR, mode: 'unknown' }, onError)
+
+    expect(onError).toHaveBeenCalledWith(
+      new Error('mode must be seed or clear, not unknown')
+    )
   })
 })

@@ -1,7 +1,7 @@
 import Boom from '@hapi/boom'
 import Joi from 'joi'
 
-import { DISEASE_CODES } from '#/data/disease-risk-values.js'
+import { DISEASE_CODES } from '#/constants/disease-risk-values.js'
 import { toDisease } from '#/mappers/disease-risks.js'
 import { findDiseaseByCode, findDiseases } from '#/repos/disease-risks.js'
 

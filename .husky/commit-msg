@@ -1,0 +1,15 @@
+# shellcheck shell=sh
+# Rejects commit messages that do not follow Conventional Commits, see docs/conventions.md
+# A rejection is recorded in the harness event log, see docs/harness.md
+header=$(grep -v '^#' "$1" | grep -m 1 .)
+
+# Git writes these headers itself, so only commits are exempt, not pull request titles
+case "$header" in
+  Merge\ * | Revert\ \"* | fixup!\ * | squash!\ * | amend!\ *) exit 0 ;;
+  *) ;;
+esac
+
+if ! sh scripts/check-conventional-title.sh "$header"; then
+  node scripts/log-harness-event.js --layer git-hook --check commit-msg --outcome rejected --rule conventional-commits </dev/null 2>/dev/null
+  exit 1
+fi

@@ -14,3 +14,11 @@ coverage
 # See adr/keep-synthetic-data-out-of-git.adr.md
 synthetic-data/data/
 synthetic-data/manifest.json
+
+# Claude Code worktrees and personal settings
+.claude/worktrees/
+.worktrees/
+.claude/settings.local.json
+
+# Local drafts from Claude sessions
+Claude outputs/

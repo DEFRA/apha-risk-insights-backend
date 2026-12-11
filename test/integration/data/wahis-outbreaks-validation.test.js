@@ -1,10 +1,7 @@
 import { ObjectId } from 'mongodb'
 
-import {
-  applyCollectionValidators,
-  ensureIndexes,
-  WAHIS_OUTBREAKS_COLLECTION
-} from '#/data/collections.js'
+import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
+import { WAHIS_OUTBREAKS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import { getWahisOutbreak } from '../../mocks/wahis-outbreak.js'
 
