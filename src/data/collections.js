@@ -53,10 +53,10 @@ export async function applyCollectionValidators(db) {
 export async function ensureIndexes(db) {
   await db
     .collection(DISEASE_RISKS_COLLECTION)
-    .createIndex({ 'disease.code': 1, strain: 1 })
+    .createIndexes([{ key: { 'disease.code': 1, strain: 1 } }])
   await db
     .collection(WAHIS_OUTBREAKS_COLLECTION)
-    .createIndex({ 'source.outbreakId': 1 }, { unique: true })
+    .createIndexes([{ key: { 'source.outbreakId': 1 }, unique: true }])
 }
 
 /**
