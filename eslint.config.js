@@ -1,4 +1,5 @@
-import neostandard from 'neostandard'
+import { globalIgnores } from 'eslint/config'
+import { neostandard, resolveIgnoresFromGitignore } from 'neostandard'
 import sonarjs from 'eslint-plugin-sonarjs'
 
 const countCode = { skipBlankLines: true, skipComments: true }
@@ -21,17 +22,9 @@ export default [
     // Inline ESLint directive comments have no effect. Exceptions belong in this file, where they are reviewed
     linterOptions: { noInlineConfig: true }
   },
-  {
-    ignores: [
-      'coverage/**',
-      '.cache/**',
-      '.claude/worktrees/**',
-      '.worktrees/**'
-    ]
-  },
+  globalIgnores(resolveIgnoresFromGitignore()),
   ...neostandard({
     env: ['node', 'vitest'],
-    ignores: [...neostandard.resolveIgnoresFromGitignore()],
     noJsx: true,
     noStyle: true
   }),
