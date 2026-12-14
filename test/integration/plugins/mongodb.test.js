@@ -2,11 +2,8 @@ import { Db, MongoClient } from 'mongodb'
 import { LockManager } from 'mongo-locks'
 
 import { config } from '#/config.js'
-import {
-  DISEASE_RISKS_COLLECTION,
-  RISK_ASSESSMENTS_COLLECTION
-} from '#/constants/collections.js'
-import diseaseRisksValidator from '#/data/schemas/disease-risks.schema.json' with { type: 'json' }
+import { RISK_ASSESSMENTS_COLLECTION } from '#/constants/collections.js'
+import riskAssessmentsValidator from '#/data/schemas/risk-assessments.schema.json' with { type: 'json' }
 
 describe('#mongoDb', () => {
   let server
@@ -33,12 +30,12 @@ describe('#mongoDb', () => {
       expect(server.db.namespace).toBe(config.get('mongo.databaseName'))
     })
 
-    test('Should apply the disease_risks validator on start up', async () => {
+    test('Should apply the risk_assessments validator on start up', async () => {
       const [info] = await server.db
-        .listCollections({ name: DISEASE_RISKS_COLLECTION })
+        .listCollections({ name: RISK_ASSESSMENTS_COLLECTION })
         .toArray()
 
-      expect(info.options.validator).toEqual(diseaseRisksValidator)
+      expect(info.options.validator).toEqual(riskAssessmentsValidator)
     })
 
     test('Should create the unique risk_assessments index on start up', async () => {

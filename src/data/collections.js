@@ -1,10 +1,6 @@
-import { randomUUID } from 'node:crypto'
-
-import diseaseRisksValidator from './schemas/disease-risks.schema.json' with { type: 'json' }
 import riskAssessmentsValidator from './schemas/risk-assessments.schema.json' with { type: 'json' }
 import wahisOutbreakValidator from './schemas/wahis-outbreak.schema.json' with { type: 'json' }
 import {
-  DISEASE_RISKS_COLLECTION,
   RISK_ASSESSMENTS_COLLECTION,
   WAHIS_OUTBREAKS_COLLECTION
 } from '#/constants/collections.js'
@@ -19,7 +15,6 @@ const VALIDATION_OPTIONS = {
 }
 
 const VALIDATED_COLLECTIONS = [
-  { name: DISEASE_RISKS_COLLECTION, validator: diseaseRisksValidator },
   { name: RISK_ASSESSMENTS_COLLECTION, validator: riskAssessmentsValidator },
   { name: WAHIS_OUTBREAKS_COLLECTION, validator: wahisOutbreakValidator }
 ]
@@ -58,53 +53,9 @@ export async function applyCollectionValidators(db) {
  */
 export async function ensureIndexes(db) {
   await db
-    .collection(DISEASE_RISKS_COLLECTION)
-    .createIndexes([{ key: { 'disease.code': 1, strain: 1 } }])
-  await db
     .collection(RISK_ASSESSMENTS_COLLECTION)
     .createIndexes([{ key: { risk_id: 1, sequence: -1 }, unique: true }])
   await db
     .collection(WAHIS_OUTBREAKS_COLLECTION)
     .createIndexes([{ key: { 'source.outbreakId': 1 }, unique: true }])
-}
-
-/**
- * Insert or update the disease risk record for a disease/strain. The
- * previous `risk` is pushed onto `risk_history` before being replaced, so the
- * document always satisfies the `disease_risks` $jsonSchema validator.
- * @param {import('mongodb').Db} db - Connected database
- * @param {object} record - Extracted record: `disease`, optional `strain`,
- *   `status`, `previousStatus`, `levelChange`, `dateReported`
- * @param {string} source - Human readable source of the assessment
- * @returns {Promise<string>} The `_id` of the stored document
- */
-export async function upsertDiseaseRisk(db, record, source) {
-  const { disease, strain, status, previousStatus, levelChange, dateReported } =
-    record
-  const collection = db.collection(DISEASE_RISKS_COLLECTION)
-  const filter = strain
-    ? { 'disease.code': disease.code, strain }
-    : { 'disease.code': disease.code, strain: { $exists: false } }
-
-  const existing = await collection.findOne(filter)
-
-  const risk = {
-    status,
-    previous_status: previousStatus ?? null,
-    level_change: levelChange,
-    source,
-    date_reported: new Date(dateReported)
-  }
-
-  const doc = {
-    _id: existing?._id ?? randomUUID(),
-    disease,
-    ...(strain ? { strain } : {}),
-    risk,
-    risk_history: existing ? [existing.risk, ...existing.risk_history] : []
-  }
-
-  await collection.replaceOne({ _id: doc._id }, doc, { upsert: true })
-
-  return doc._id
 }
