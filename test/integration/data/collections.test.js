@@ -7,7 +7,7 @@ describe('#data/collections', () => {
   beforeAll(async () => {
     const { getDb } = await import('#/data/db.js')
     ;({ applyCollectionValidators, ensureIndexes, upsertDiseaseRisk } =
-      await import('./collections.js'))
+      await import('#/data/collections.js'))
 
     db = getDb()
     await applyCollectionValidators(db)

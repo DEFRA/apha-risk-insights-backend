@@ -15,10 +15,6 @@ export default defineConfig({
       exclude: [...configDefaults.exclude, 'coverage', '.sonarlint']
     },
     setupFiles: ['test/setup.js'],
-    include: [
-      'test/unit/**/*.test.js',
-      'test/integration/**/*.test.js',
-      'src/**/*.test.js'
-    ]
+    include: ['test/unit/**/*.test.js', 'test/integration/**/*.test.js']
   }
 })
