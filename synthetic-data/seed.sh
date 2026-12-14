@@ -10,7 +10,7 @@
 # Usage: npm run synthetic:seed [-- options]
 #
 #   --clear           remove the synthetic documents and load nothing
-#   --only <dataset>  disease-risks or wahis-outbreaks (default: both)
+#   --only <dataset>  risk-assessments or wahis-outbreaks (default: both)
 #   --wipe            delete every document in each collection first
 #   --no-generate     load data/ as it is, e.g. data generated on another
 #                     machine
@@ -75,19 +75,21 @@ generate_data() {
   command -v docker >/dev/null 2>&1 || die "Install node or Docker to generate the data"
   docker image inspect "$DEV_IMAGE" >/dev/null 2>&1 ||
     die "No $DEV_IMAGE image. Install node, or run npm run docker:build"
-  # The generator needs only node. Both repos are mounted side by side, as
-  # the generator expects. The ingestion folder may not exist, in which case
-  # the WAHIS outbreaks are left out
-  local repos=/repos
+  # The generator imports src/ and its dependencies, so this folder is mounted
+  # next to the image's own src/ and node_modules/ in /home/node. The
+  # generator looks for the sibling repo two levels above its own folder, so
+  # the ingestion folder is mounted at /home/apha-insights-ingestion. It may
+  # not exist, in which case the WAHIS outbreaks are left out
+  local app=/home/node
   local wahis_volume=()
   [[ ! -d "$WAHIS_FROM" ]] ||
-    wahis_volume=(--volume "$WAHIS_FROM:$repos/apha-insights-ingestion/synthetic-data:ro")
+    wahis_volume=(--volume "$WAHIS_FROM:/home/apha-insights-ingestion/synthetic-data:ro")
   docker run --rm \
     --user "$(id -u):$(id -g)" \
-    --volume "$DIR:$repos/apha-risk-insights-backend/synthetic-data" \
+    --volume "$DIR:$app/synthetic-data" \
     ${wahis_volume[@]+"${wahis_volume[@]}"} \
     --entrypoint node \
-    "$DEV_IMAGE" "$repos/apha-risk-insights-backend/synthetic-data/generate.js"
+    "$DEV_IMAGE" "$app/synthetic-data/generate.js"
 }
 
 # Clearing reads the dataset list from the manifest, so generate for that too

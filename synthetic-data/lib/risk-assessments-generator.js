@@ -1,6 +1,9 @@
-// Builds synthetic `disease_risks` documents: one per disease, each with an
+// Builds synthetic `risk_assessments` documents: for each disease, an
 // assessment every week or two across the window. Levels follow a made-up
 // seasonal trend per disease, so the data has rises, falls and flat spells.
+import { toLevelChange } from '../../src/common/helpers/level-change.js'
+import { RISK_STATUSES as STATUSES } from '../../src/constants/disease-risk-values.js'
+import { toRiskId } from '../../src/data/risk-id.js'
 import { addDays, daysBetween } from './random.js'
 
 export const NOTICE =
@@ -12,7 +15,7 @@ export const SOURCE_MARKER = 'SYNTHETIC: '
 // Every synthetic document's `_id` starts with this. A random UUID never does.
 export const ID_PREFIX = '00000000-0000-4000-a000-'
 
-const STATUSES = ['negligible', 'very low', 'low', 'medium', 'high']
+export const RECORDED_BY = 'synthetic-data'
 
 const DAYS_PER_TREND_STEP = 30
 const MIN_GAP_DAYS = 7
@@ -21,6 +24,15 @@ const MAX_GAP_DAYS = 14
 const MOVE_TOWARDS_TREND_CHANCE = 0.7
 // Digits after ID_PREFIX, making up the last group of a UUID
 const ID_SUFFIX_LENGTH = 12
+// Assessments are recorded on the morning of the day they apply
+const RECORDED_AT_TIME = 'T09:30:00.000Z'
+
+const SAMPLE_REASONS = {
+  undetermined: 'Sample reason: first assessment of this risk.',
+  'no change': 'Sample reason: routine review, no change in the situation.',
+  deteriorating: 'Sample reason: more outbreaks reported near the UK.',
+  improving: 'Sample reason: fewer outbreaks reported near the UK.'
+}
 
 // `trend` is the level each disease heads towards in each 30 days of the
 // window, oldest first. The last entry repeats if the window is longer.
@@ -63,41 +75,44 @@ const DISEASES = [
 ]
 
 /**
- * Generate one `disease_risks` document per disease, as Extended JSON.
+ * Generate every assessment of every disease's risk, as Extended JSON.
  * @param {object} options
  * @param {ReturnType<import('./random.js').createRandom>} options.random
  * @param {string} options.from - First day of the window, "YYYY-MM-DD"
  * @param {string} options.anchor - Last day of the window, "YYYY-MM-DD"
- * @returns {object[]} Documents matching disease-risks.schema.json
+ * @returns {object[]} Documents matching risk-assessments.schema.json,
+ * grouped by disease and oldest first within each
  */
-export function generateDiseaseRisks({ random, from, anchor }) {
-  return DISEASES.map(({ disease, strain, source, trend }, index) => {
-    const assessments = buildAssessments({
-      random,
-      from,
-      anchor,
-      trend,
-      source: `${SOURCE_MARKER}${source}`
-    })
-    // Newest first: the latest is the current risk, the rest are history
-    const [risk, ...riskHistory] = assessments.toReversed()
+export function generateRiskAssessments({ random, from, anchor }) {
+  return DISEASES.flatMap(({ disease, strain, source, trend }) => {
+    const riskId = toRiskId({ code: disease.code, strain })
 
-    return {
-      _id: `${ID_PREFIX}${String(index + 1).padStart(ID_SUFFIX_LENGTH, '0')}`,
-      disease,
-      ...(strain ? { strain } : {}),
-      risk,
-      risk_history: riskHistory
-    }
-  })
+    return buildAssessments({ random, from, anchor, trend }).map(
+      ({ date, ...levels }, index) => ({
+        risk_id: riskId,
+        sequence: index + 1,
+        disease,
+        ...(strain ? { strain } : {}),
+        ...levels,
+        reason: SAMPLE_REASONS[levels.level_change],
+        source: `${SOURCE_MARKER}${source}`,
+        date_reported: { $date: `${date}T00:00:00.000Z` },
+        recorded_at: { $date: `${date}${RECORDED_AT_TIME}` },
+        recorded_by: RECORDED_BY
+      })
+    )
+  }).map((doc, index) => ({
+    _id: `${ID_PREFIX}${String(index + 1).padStart(ID_SUFFIX_LENGTH, '0')}`,
+    ...doc
+  }))
 }
 
 /**
  * One assessment on the last day, then one every 7 to 14 days back to the
  * first day or just before it, so each disease has at least the whole window.
- * Returned oldest first.
+ * Never after the anchor. Returned oldest first.
  */
-function buildAssessments({ random, from, anchor, trend, source }) {
+function buildAssessments({ random, from, anchor, trend }) {
   const dates = [anchor]
   while (dates[0] > from) {
     dates.unshift(addDays(dates[0], -random.int(MIN_GAP_DAYS, MAX_GAP_DAYS)))
@@ -112,12 +127,12 @@ function buildAssessments({ random, from, anchor, trend, source }) {
     )
     level = nextLevel(random, previous, target)
 
+    const previousStatus = previous === null ? null : STATUSES[previous]
     return {
       status: STATUSES[level],
-      previous_status: previous === null ? null : STATUSES[previous],
-      level_change: levelChange(previous, level),
-      source,
-      date_reported: { $date: `${date}T00:00:00.000Z` }
+      previous_status: previousStatus,
+      level_change: toLevelChange(previousStatus, STATUSES[level]),
+      date
     }
   })
 }
@@ -131,14 +146,4 @@ function nextLevel(random, previous, target) {
     return previous + Math.sign(target - previous)
   }
   return previous
-}
-
-function levelChange(previous, level) {
-  if (previous === null) {
-    return 'undetermined'
-  }
-  if (level === previous) {
-    return 'no change'
-  }
-  return level > previous ? 'deteriorating' : 'improving'
 }
