@@ -3,11 +3,17 @@ import Joi from 'joi'
 
 import {
   DISEASE_CODES,
+  EARLIEST_SINCE,
   LEVEL_CHANGES,
   RISK_STATUSES
 } from '#/constants/disease-risk-values.js'
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
-import { findAssessments, findRisks } from '#/repos/risk-assessments.js'
+import { calendarDate } from '#/common/helpers/calendar-date.js'
+import {
+  findAssessmentsSince,
+  findLatestAssessment,
+  findRisks
+} from '#/repos/risk-assessments.js'
 
 export const listRisks = {
   method: 'GET',
@@ -43,6 +49,11 @@ export const listRisks = {
   }
 }
 
+const notBeforeEarliestSince = (value, helpers) =>
+  value < new Date(EARLIEST_SINCE)
+    ? helpers.message(`{{#label}} must be on or after ${EARLIEST_SINCE}`)
+    : value
+
 export const getRisk = {
   method: 'GET',
   path: '/risks/{riskId}',
@@ -50,17 +61,27 @@ export const getRisk = {
     validate: {
       params: Joi.object({
         riskId: Joi.string().guid({ wrapper: false }).required()
+      }),
+      query: Joi.object({
+        since: calendarDate().custom(notBeforeEarliestSince),
+        changesOnly: Joi.boolean().default(false)
       })
     }
   },
   handler: async (request) => {
     const { riskId } = request.params
-    const [latest, ...others] = await findAssessments(riskId)
+    const { since, changesOnly } = request.query
+    const latest = await findLatestAssessment(riskId)
 
     if (!latest) {
       throw Boom.notFound(`Risk ${riskId} not found`)
     }
 
-    return toRiskDetail(latest, others)
+    if (!since) {
+      return toRiskDetail(latest)
+    }
+
+    const history = await findAssessmentsSince(latest, since, { changesOnly })
+    return toRiskDetail(latest, history)
   }
 }

@@ -13,3 +13,7 @@ export const DISEASE_CODES = disease.properties.code.enum
 export const RISK_STATUSES = status.enum
 
 export const LEVEL_CHANGES = levelChange.enum
+
+// The earliest `since` accepted by GET /risks/{riskId}. A lower bound, not a
+// default: without `since`, only the latest assessment is returned
+export const EARLIEST_SINCE = '2025-01-01'

@@ -2,6 +2,7 @@ import { RISK_ASSESSMENTS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 
 const NEWEST_FIRST = { sequence: -1 }
+const LEVEL_CHANGED = ['deteriorating', 'improving']
 
 function riskAssessments() {
   return getDb().collection(RISK_ASSESSMENTS_COLLECTION)
@@ -81,15 +82,49 @@ export async function findRisks(filters, { page, pageSize }) {
 }
 
 /**
- * Find every assessment of a risk.
+ * Find the latest assessment of a risk.
  * @param {string} riskId - Risk ID
- * @returns {Promise<object[]>} Assessments, newest first; empty when the risk does not exist
+ * @returns {Promise<object|null>} The assessment, or null when the risk does not exist
  */
-export function findAssessments(riskId) {
-  return riskAssessments()
-    .find({ risk_id: riskId })
-    .sort(NEWEST_FIRST)
-    .toArray()
+export function findLatestAssessment(riskId) {
+  return riskAssessments().findOne({ risk_id: riskId }, { sort: NEWEST_FIRST })
+}
+
+/**
+ * Find a risk's assessments dated on or after a date, up to and including
+ * `latest`, and the level the risk had at that date. Stopping both at `latest`
+ * keeps them consistent with it when another assessment is recorded between
+ * the reads.
+ * @param {{ risk_id: string, sequence: number }} latest - The risk's latest assessment
+ * @param {Date} since - Start of the window
+ * @param {{ changesOnly: boolean }} options - With `changesOnly`, return only
+ *   assessments that changed the level. It never filters `levelAtStart`
+ * @returns {Promise<{ assessments: object[], levelAtStart: object|null }>}
+ *   Assessments in the window, newest first, and the newest one before it
+ */
+export async function findAssessmentsSince(latest, since, { changesOnly }) {
+  const riskId = latest.risk_id
+  const [assessments, levelAtStart] = await Promise.all([
+    riskAssessments()
+      .find({
+        risk_id: riskId,
+        sequence: { $lte: latest.sequence },
+        date_reported: { $gte: since },
+        ...(changesOnly && { level_change: { $in: LEVEL_CHANGED } })
+      })
+      .sort(NEWEST_FIRST)
+      .toArray(),
+    riskAssessments().findOne(
+      {
+        risk_id: riskId,
+        sequence: { $lte: latest.sequence },
+        date_reported: { $lt: since }
+      },
+      { sort: NEWEST_FIRST }
+    )
+  ])
+
+  return { assessments, levelAtStart }
 }
 
 /**

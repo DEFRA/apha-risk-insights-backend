@@ -85,15 +85,31 @@ paths:
       tags:
         - Risks
       operationId: getRisk
-      summary: Get a disease risk assessment
+      summary: Get a risk, with its assessments since a date
       description: |
-        Returns the current assessment and all past assessments for one disease
-        risk record. Risk history is ordered by `dateReported`, newest first.
+        Returns the latest assessment of one risk as `risk`.
+
+        With `since`, the response also has `assessments` and `levelAtStart`:
+
+        - `assessments` holds every assessment dated on or after `since`,
+          newest first, and is an empty array when there are none. It includes
+          the latest assessment only when that is dated on or after `since`
+          and, with `changesOnly=true`, is itself a change. `risk` always holds
+          the latest.
+        - `levelAtStart` is the newest assessment dated before `since`, or
+          null when there is none. `changesOnly` never filters it, so it gives
+          the level at the start of the window even when that assessment was
+          `no change`. With an empty `assessments`, it is the level throughout
+          the window.
+
+        Without `since`, only `risk` is returned. There is no paging.
       parameters:
         - $ref: '#/components/parameters/RiskId'
+        - $ref: '#/components/parameters/Since'
+        - $ref: '#/components/parameters/ChangesOnly'
       responses:
         '200':
-          description: A disease risk assessment with its history
+          description: The risk, and its assessments since `since` when given
           content:
             application/json:
               schema:
@@ -166,6 +182,29 @@ components:
         type: string
         format: uuid
       example: 80d1d0e4-381f-4a68-887b-fd5c5556943d
+    Since:
+      name: since
+      in: query
+      required: false
+      description: |
+        Return the assessments dated on or after this date (UTC), and the
+        level at this date. The earliest allowed value is 2025-01-01. It is a
+        lower bound, not a default.
+      schema:
+        type: string
+        format: date
+      example: '2026-06-07'
+    ChangesOnly:
+      name: changesOnly
+      in: query
+      required: false
+      description: |
+        Only meaningful with `since`. Return only the assessments in the
+        window whose `levelChange` is `deteriorating` or `improving`. Does not
+        filter `levelAtStart`.
+      schema:
+        type: boolean
+        default: false
     DiseaseCode:
       name: diseaseCode
       in: path
@@ -300,7 +339,6 @@ components:
         - id
         - disease
         - risk
-        - riskHistory
       properties:
         id:
           type: string
@@ -316,21 +354,50 @@ components:
           example: Genotype II
         risk:
           $ref: '#/components/schemas/RiskAssessment'
-        riskHistory:
+        assessments:
           type: array
-          description: The risk's other assessments, newest first
+          description: |
+            Present only with `since`. The assessments dated on or after
+            `since`, newest first; empty when there are none. Includes the
+            latest assessment only when it falls in the window and, with
+            `changesOnly=true`, is itself a change.
           items:
             $ref: '#/components/schemas/RiskAssessment'
+        levelAtStart:
+          description: |
+            Present only with `since`. The newest assessment dated before
+            `since`, whatever its `levelChange`, or null when there is none.
+          oneOf:
+            - $ref: '#/components/schemas/RiskAssessment'
+            - type: 'null'
     RiskAssessment:
       type: object
       additionalProperties: false
       required:
+        - id
+        - sequence
         - status
         - previousStatus
         - levelChange
+        - reason
         - source
         - dateReported
+        - recordedAt
+        - recordedBy
       properties:
+        id:
+          type: string
+          format: uuid
+          description: UUID of this assessment
+          example: 5f1c9a2e-8b3d-4c7a-9e21-6d0b4f8a7c13
+        sequence:
+          type: integer
+          minimum: 1
+          description: |
+            1 for a risk's first assessment, then 1 more for each one after.
+            Send the latest `sequence` as `expectedSequence` to record a new
+            assessment
+          example: 14
         status:
           $ref: '#/components/schemas/RiskStatus'
         previousStatus:
@@ -340,16 +407,31 @@ components:
             - type: 'null'
         levelChange:
           $ref: '#/components/schemas/LevelChange'
+        reason:
+          type: string
+          minLength: 1
+          description: Why the level was assessed
+          example: Confirmed outbreaks in wild birds across three neighbouring regions
         source:
           type: string
           minLength: 1
           description: Source used for the assessment
-          example: International Disease Monitoring report
+          example: IDM Backoffice
         dateReported:
           type: string
           format: date-time
-          description: Date and time recorded for the assessment
+          description: When the assessment applies
           example: '2026-09-30T00:00:00Z'
+        recordedAt:
+          type: string
+          format: date-time
+          description: When the service stored the assessment
+          example: '2026-09-30T10:42:13Z'
+        recordedBy:
+          type: string
+          minLength: 1
+          description: ID of the backoffice user who recorded the assessment
+          example: user-8f2c
     RiskStatus:
       type: string
       description: Assessed disease risk status

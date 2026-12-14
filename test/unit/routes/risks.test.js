@@ -1,5 +1,9 @@
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
-import { findAssessments, findRisks } from '#/repos/risk-assessments.js'
+import {
+  findAssessmentsSince,
+  findLatestAssessment,
+  findRisks
+} from '#/repos/risk-assessments.js'
 import { createServer } from '#/server.js'
 import {
   getRiskAssessment,
@@ -142,29 +146,65 @@ describe('Risk routes', () => {
   })
 
   describe('GET /risks/{riskId}', () => {
-    test('returns the latest assessment with the others as history', async () => {
-      const assessments = getRiskAssessmentsFor('HPAI')
-      const [latest, ...others] = assessments
-      vi.mocked(findAssessments).mockResolvedValue(assessments)
+    const [latest, rise, first] = getRiskAssessmentsFor('HPAI')
+    const riskUrl = `/risks/${latest.risk_id}`
+
+    test('returns the latest assessment alone without since', async () => {
+      vi.mocked(findLatestAssessment).mockResolvedValue(latest)
+
+      const response = await server.inject({ method: 'GET', url: riskUrl })
+
+      expect(findLatestAssessment).toHaveBeenCalledWith(latest.risk_id)
+      expect(findAssessmentsSince).not.toHaveBeenCalled()
+      expect(response.statusCode).toBe(200)
+      expect(response.result).toEqual(toRiskDetail(latest))
+    })
+
+    test('returns the assessments since a date and the level at its start', async () => {
+      const history = { assessments: [latest, rise], levelAtStart: first }
+      vi.mocked(findLatestAssessment).mockResolvedValue(latest)
+      vi.mocked(findAssessmentsSince).mockResolvedValue(history)
 
       const response = await server.inject({
         method: 'GET',
-        url: `/risks/${latest.risk_id}`
+        url: `${riskUrl}?since=2026-07-01`
       })
 
-      expect(findAssessments).toHaveBeenCalledWith(latest.risk_id)
+      expect(findAssessmentsSince).toHaveBeenCalledWith(
+        latest,
+        new Date('2026-07-01T00:00:00.000Z'),
+        { changesOnly: false }
+      )
       expect(response.statusCode).toBe(200)
-      expect(response.result).toEqual(toRiskDetail(latest, others))
-      expect(response.result.riskHistory).toHaveLength(2)
+      expect(response.result).toEqual(toRiskDetail(latest, history))
+    })
+
+    test('passes changesOnly to the repository', async () => {
+      vi.mocked(findLatestAssessment).mockResolvedValue(latest)
+      vi.mocked(findAssessmentsSince).mockResolvedValue({
+        assessments: [],
+        levelAtStart: null
+      })
+
+      await server.inject({
+        method: 'GET',
+        url: `${riskUrl}?since=2026-07-01&changesOnly=true`
+      })
+
+      expect(findAssessmentsSince).toHaveBeenCalledWith(
+        latest,
+        expect.any(Date),
+        { changesOnly: true }
+      )
     })
 
     test('returns 404 problem when the risk does not exist', async () => {
       const riskId = '80d1d0e4-381f-4a68-887b-fd5c5556943d'
-      vi.mocked(findAssessments).mockResolvedValue([])
+      vi.mocked(findLatestAssessment).mockResolvedValue(null)
 
       const response = await server.inject({
         method: 'GET',
-        url: `/risks/${riskId}`
+        url: `/risks/${riskId}?since=2026-07-01`
       })
 
       expect(response.statusCode).toBe(404)
@@ -176,20 +216,27 @@ describe('Risk routes', () => {
         detail: `Risk ${riskId} not found`,
         instance: `/risks/${riskId}`
       })
+      expect(findAssessmentsSince).not.toHaveBeenCalled()
     })
 
     test.each([
-      ['not a UUID', 'not-a-uuid'],
-      ['a UUID in braces', '%7B80d1d0e4-381f-4a68-887b-fd5c5556943d%7D']
-    ])('returns 400 problem when the risk ID is %s', async (_, riskId) => {
-      const response = await server.inject({
-        method: 'GET',
-        url: `/risks/${riskId}`
-      })
+      ['the risk ID is not a UUID', '/risks/not-a-uuid'],
+      [
+        'the risk ID is a UUID in braces',
+        '/risks/%7B80d1d0e4-381f-4a68-887b-fd5c5556943d%7D'
+      ],
+      ['since is before 2025-01-01', `${riskUrl}?since=2024-12-31`],
+      ['since is not a date', `${riskUrl}?since=last-week`],
+      ['since has a time', `${riskUrl}?since=2026-07-01T12:00:00Z`],
+      ['since has a month after December', `${riskUrl}?since=2026-13-01`],
+      ['changesOnly is not a boolean', `${riskUrl}?changesOnly=maybe`],
+      ['there is an unknown parameter', `${riskUrl}?foo=bar`]
+    ])('returns 400 problem when %s', async (_, url) => {
+      const response = await server.inject({ method: 'GET', url })
 
       expect(response.statusCode).toBe(400)
       expect(response.headers['content-type']).toContain(PROBLEM_CONTENT_TYPE)
-      expect(findAssessments).not.toHaveBeenCalled()
+      expect(findLatestAssessment).not.toHaveBeenCalled()
     })
   })
 })

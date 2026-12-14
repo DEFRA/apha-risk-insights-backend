@@ -13,12 +13,19 @@ import {
 describe('disease risk mappers', () => {
   describe('toRiskAssessment', () => {
     test('maps a stored assessment to the API shape', () => {
-      expect(toRiskAssessment(getRiskAssessment('HPAI'))).toEqual({
+      const assessment = getRiskAssessment('HPAI')
+
+      expect(toRiskAssessment(assessment)).toEqual({
+        id: assessment._id,
+        sequence: 3,
         status: 'low',
         previousStatus: 'high',
         levelChange: 'improving',
+        reason: 'No new cases in wild birds for six weeks',
         source: 'APHA outbreak assessment',
-        dateReported: '2026-11-20T00:00:00.000Z'
+        dateReported: '2026-11-20T00:00:00.000Z',
+        recordedAt: '2026-11-20T10:30:00.000Z',
+        recordedBy: 'mock-user'
       })
     })
 
@@ -55,30 +62,42 @@ describe('disease risk mappers', () => {
       )
     })
 
-    test('does not include risk history', () => {
-      expect(toRiskSummary(getRiskAssessment('FMD'))).not.toHaveProperty(
-        'riskHistory'
-      )
+    test('does not include assessments or levelAtStart', () => {
+      const summary = toRiskSummary(getRiskAssessment('FMD'))
+
+      expect(summary).not.toHaveProperty('assessments')
+      expect(summary).not.toHaveProperty('levelAtStart')
     })
   })
 
   describe('toRiskDetail', () => {
-    test('maps the other assessments to risk history, in the order given', () => {
-      const [latest, ...others] = getRiskAssessmentsFor('HPAI')
+    test('is the summary alone when there is no history', () => {
+      const latest = getRiskAssessment('HPAI')
 
-      expect(toRiskDetail(latest, others)).toEqual({
+      expect(toRiskDetail(latest)).toEqual(toRiskSummary(latest))
+    })
+
+    test('maps the assessments in the order given, and the level at the start', () => {
+      const [latest, rise, first] = getRiskAssessmentsFor('HPAI')
+
+      expect(
+        toRiskDetail(latest, {
+          assessments: [latest, rise],
+          levelAtStart: first
+        })
+      ).toEqual({
         ...toRiskSummary(latest),
-        riskHistory: [
-          expect.objectContaining({ dateReported: '2026-09-01T00:00:00.000Z' }),
-          expect.objectContaining({ dateReported: '2026-06-01T00:00:00.000Z' })
-        ]
+        assessments: [toRiskAssessment(latest), toRiskAssessment(rise)],
+        levelAtStart: toRiskAssessment(first)
       })
     })
 
-    test('returns an empty history when there are no past assessments', () => {
-      const [latest, ...others] = getRiskAssessmentsFor('AHS')
+    test('keeps an empty window and a null level at the start', () => {
+      const latest = getRiskAssessment('AHS')
 
-      expect(toRiskDetail(latest, others).riskHistory).toEqual([])
+      expect(
+        toRiskDetail(latest, { assessments: [], levelAtStart: null })
+      ).toMatchObject({ assessments: [], levelAtStart: null })
     })
   })
 })

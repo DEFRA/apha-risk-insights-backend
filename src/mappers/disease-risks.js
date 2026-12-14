@@ -5,11 +5,16 @@
  */
 export function toRiskAssessment(assessment) {
   return {
+    id: assessment._id,
+    sequence: assessment.sequence,
     status: assessment.status,
     previousStatus: assessment.previous_status,
     levelChange: assessment.level_change,
+    reason: assessment.reason,
     source: assessment.source,
-    dateReported: assessment.date_reported.toISOString()
+    dateReported: assessment.date_reported.toISOString(),
+    recordedAt: assessment.recorded_at.toISOString(),
+    recordedBy: assessment.recorded_by
   }
 }
 
@@ -37,14 +42,23 @@ export function toRiskSummary(latest) {
 }
 
 /**
- * Map a risk's assessments to the API `RiskDetail` shape.
+ * Map a risk to the API `RiskDetail` shape. `assessments` and `levelAtStart`
+ * are included only when `since` was given.
  * @param {object} latest - The risk's latest `risk_assessments` document
- * @param {object[]} others - The risk's other assessments, newest first
+ * @param {{ assessments: object[], levelAtStart: object|null }} [history] -
+ *   Assessments in the window, newest first, and the newest one before it
  * @returns {object} The API risk detail
  */
-export function toRiskDetail(latest, others) {
+export function toRiskDetail(latest, history) {
+  const summary = toRiskSummary(latest)
+  if (!history) {
+    return summary
+  }
+
+  const { assessments, levelAtStart } = history
   return {
-    ...toRiskSummary(latest),
-    riskHistory: others.map(toRiskAssessment)
+    ...summary,
+    assessments: assessments.map(toRiskAssessment),
+    levelAtStart: levelAtStart ? toRiskAssessment(levelAtStart) : null
   }
 }
