@@ -2,6 +2,7 @@
 
 Test several modules together against real dependencies.
 
+- Mirror the `src/` path. Example: `src/data/collections.js` → `test/integration/data/collections.test.js`.
 - Use the real MongoDB container. Do not use in-memory Mongo.
 - Run with `npm run docker:test`.
 - Name files `*.test.js`. Keep tests narrow: one flow per file.
