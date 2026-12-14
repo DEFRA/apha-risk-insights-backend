@@ -19,8 +19,6 @@ security: []
 tags:
   - name: Risks
     description: Current and historical disease risk assessments
-  - name: Diseases
-    description: Disease codes and names used by risk assessments
   - name: Operations
     description: Service health for monitoring
 paths:
@@ -214,55 +212,6 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /diseases:
-    get:
-      tags:
-        - Diseases
-      operationId: listDiseases
-      summary: List diseases used by risk assessments
-      description: |
-        Returns the distinct disease code and name pairs represented by the
-        service. Results are ordered by disease code in ascending order.
-      parameters:
-        - $ref: '#/components/parameters/SearchQuery'
-      responses:
-        '200':
-          description: Disease reference data
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Disease'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-  /diseases/{diseaseCode}:
-    get:
-      tags:
-        - Diseases
-      operationId: getDisease
-      summary: Get a disease used by risk assessments
-      parameters:
-        - $ref: '#/components/parameters/DiseaseCode'
-      responses:
-        '200':
-          description: Disease reference data
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Disease'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
 components:
   parameters:
     RiskId:
@@ -297,14 +246,6 @@ components:
       schema:
         type: boolean
         default: false
-    DiseaseCode:
-      name: diseaseCode
-      in: path
-      required: true
-      description: Stable disease code
-      schema:
-        $ref: '#/components/schemas/DiseaseCode'
-      example: ASF
     DiseaseCodeQuery:
       name: diseaseCode
       in: query

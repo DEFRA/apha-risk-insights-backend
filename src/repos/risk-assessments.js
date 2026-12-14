@@ -126,32 +126,3 @@ export async function findAssessmentsSince(latest, since, { changesOnly }) {
 
   return { assessments, levelAtStart }
 }
-
-/**
- * Find the distinct diseases that have risks, ordered by code.
- * @param {string} [q] - Optional case-insensitive search text
- * @returns {Promise<{ code: string, name: string }[]>} Distinct diseases
- */
-export function findDiseases(q) {
-  return riskAssessments()
-    .aggregate([
-      { $match: q ? diseaseSearchFilter(q) : {} },
-      { $group: { _id: { code: '$disease.code', name: '$disease.name' } } },
-      { $replaceRoot: { newRoot: '$_id' } },
-      { $sort: { code: 1 } }
-    ])
-    .toArray()
-}
-
-/**
- * Find a disease that has risks.
- * @param {string} diseaseCode - Disease code
- * @returns {Promise<{ code: string, name: string }|null>} The disease, or null when not found
- */
-export async function findDiseaseByCode(diseaseCode) {
-  const doc = await riskAssessments().findOne(
-    { 'disease.code': diseaseCode },
-    { projection: { _id: 0, disease: 1 } }
-  )
-  return doc?.disease ?? null
-}
