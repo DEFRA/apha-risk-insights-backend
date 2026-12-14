@@ -3,7 +3,7 @@ import Joi from 'joi'
 
 import { DISEASE_CODES } from '#/constants/disease-risk-values.js'
 import { toDisease } from '#/mappers/disease-risks.js'
-import { findDiseaseByCode, findDiseases } from '#/repos/disease-risks.js'
+import { findDiseaseByCode, findDiseases } from '#/repos/risk-assessments.js'
 
 export const listDiseases = {
   method: 'GET',

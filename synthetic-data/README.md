@@ -49,12 +49,13 @@ document for a disease, there will be two, and the frontend expects one per
 disease. Use `--wipe`, or clear the collection first.
 
 `npm run synthetic:seed:mocks` (`mocks/seed-dev.sh`) replaces everything in
-`disease_risks` with the five small test mocks from
-`test/mocks/disease-risks.json`. Use that for the fixed test data, and
+`risk_assessments` with the small test mocks from
+`test/mocks/risk-assessments.json`: a short history for each of the five
+diseases. Use that for the fixed test data, and
 `synthetic:seed` for six months of history. To load a different Extended JSON
 file (documents under `documents`), pass its path relative to the repo root:
 `npm run synthetic:seed:mocks -- path/to/file.json`. It runs
-`mocks/load-disease-risks.js` with mongosh in a throwaway `mongo` container on
+`mocks/load-risk-assessments.js` with mongosh in a throwaway `mongo` container on
 the `apha-risk` network, so it needs the dev stack running.
 
 ## How records are marked

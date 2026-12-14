@@ -1,8 +1,8 @@
-import { findDiseaseByCode, findDiseases } from '#/repos/disease-risks.js'
+import { findDiseaseByCode, findDiseases } from '#/repos/risk-assessments.js'
 import { createServer } from '#/server.js'
-import { getDiseaseRisk, getDiseaseRisks } from '../../mocks/disease-risks.js'
+import { getRiskAssessment } from '../../mocks/risk-assessments.js'
 
-vi.mock('#/repos/disease-risks.js')
+vi.mock('#/repos/risk-assessments.js')
 vi.mock('#/plugins/mongodb.js', () => ({
   mongoDb: { plugin: { name: 'mongodb', register: () => {} } }
 }))
@@ -23,7 +23,9 @@ describe('Disease routes', () => {
 
   describe('GET /diseases', () => {
     test('returns the diseases from the repository', async () => {
-      const diseases = getDiseaseRisks().map(({ disease }) => disease)
+      const diseases = ['AHS', 'ASF', 'BTV', 'FMD', 'HPAI'].map(
+        (code) => getRiskAssessment(code).disease
+      )
       vi.mocked(findDiseases).mockResolvedValue(diseases)
 
       const response = await server.inject({ method: 'GET', url: '/diseases' })
@@ -34,7 +36,7 @@ describe('Disease routes', () => {
     })
 
     test('passes the search text to the repository', async () => {
-      const { disease } = getDiseaseRisk('ASF')
+      const { disease } = getRiskAssessment('ASF')
       vi.mocked(findDiseases).mockResolvedValue([disease])
 
       const response = await server.inject({
@@ -75,7 +77,7 @@ describe('Disease routes', () => {
 
   describe('GET /diseases/{diseaseCode}', () => {
     test('returns the disease', async () => {
-      const { disease } = getDiseaseRisk('HPAI')
+      const { disease } = getRiskAssessment('HPAI')
       vi.mocked(findDiseaseByCode).mockResolvedValue(disease)
 
       const response = await server.inject({

@@ -7,7 +7,7 @@ import {
   RISK_STATUSES
 } from '#/constants/disease-risk-values.js'
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
-import { findRiskById, findRisks } from '#/repos/disease-risks.js'
+import { findAssessments, findRisks } from '#/repos/risk-assessments.js'
 
 export const listRisks = {
   method: 'GET',
@@ -55,12 +55,12 @@ export const getRisk = {
   },
   handler: async (request) => {
     const { riskId } = request.params
-    const doc = await findRiskById(riskId)
+    const [latest, ...others] = await findAssessments(riskId)
 
-    if (!doc) {
+    if (!latest) {
       throw Boom.notFound(`Risk ${riskId} not found`)
     }
 
-    return toRiskDetail(doc)
+    return toRiskDetail(latest, others)
   }
 }

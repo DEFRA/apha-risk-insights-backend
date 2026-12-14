@@ -6,8 +6,9 @@ info:
   description: |
     API contract for International Disease Monitoring risk assessments.
 
-    This contract reflects the data available in the `disease_risks` MongoDB
-    collection.
+    This contract reflects the data available in the `risk_assessments`
+    MongoDB collection. A risk is every assessment of one disease and strain;
+    its current level is the newest assessment.
   license:
     name: Open Government Licence v3.0
     identifier: OGL-UK-3.0
@@ -160,7 +161,7 @@ components:
       name: riskId
       in: path
       required: true
-      description: UUID of the disease risk record
+      description: ID of the risk, a UUID derived from its disease and strain
       schema:
         type: string
         format: uuid
@@ -281,7 +282,7 @@ components:
         id:
           type: string
           format: uuid
-          description: UUID of the disease risk record
+          description: ID of the risk, a UUID derived from its disease and strain. It does not change between assessments
           example: 80d1d0e4-381f-4a68-887b-fd5c5556943d
         disease:
           $ref: '#/components/schemas/Disease'
@@ -304,7 +305,7 @@ components:
         id:
           type: string
           format: uuid
-          description: UUID of the disease risk record
+          description: ID of the risk, a UUID derived from its disease and strain. It does not change between assessments
           example: 80d1d0e4-381f-4a68-887b-fd5c5556943d
         disease:
           $ref: '#/components/schemas/Disease'
@@ -317,7 +318,7 @@ components:
           $ref: '#/components/schemas/RiskAssessment'
         riskHistory:
           type: array
-          description: Past assessments ordered by date reported, newest first
+          description: The risk's other assessments, newest first
           items:
             $ref: '#/components/schemas/RiskAssessment'
     RiskAssessment:

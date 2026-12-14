@@ -1,10 +1,10 @@
-// mongosh script: replace every document in `disease_risks` with the
+// mongosh script: replace every document in `risk_assessments` with the
 // documents in an Extended JSON file.
 //
 // The file holds an object with the documents under `documents`. Any other
 // keys, such as `_comment`, are ignored.
 //
-// Usage: DATA_FILE=<path> mongosh <mongo uri with database> --file synthetic-data/mocks/load-disease-risks.js
+// Usage: DATA_FILE=<path> mongosh <mongo uri with database> --file synthetic-data/mocks/load-risk-assessments.js
 //
 // synthetic-data/mocks/seed-dev.sh runs this for you against the dev database.
 //
@@ -13,7 +13,7 @@
 
 const fs = require('node:fs')
 
-const COLLECTION = 'disease_risks'
+const COLLECTION = 'risk_assessments'
 
 const dataFile = process.env.DATA_FILE
 if (!dataFile) {

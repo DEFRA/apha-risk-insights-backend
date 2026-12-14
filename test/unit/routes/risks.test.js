@@ -1,9 +1,14 @@
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
-import { findRiskById, findRisks } from '#/repos/disease-risks.js'
+import { findAssessments, findRisks } from '#/repos/risk-assessments.js'
 import { createServer } from '#/server.js'
-import { getDiseaseRisk, getDiseaseRisks } from '../../mocks/disease-risks.js'
+import {
+  getRiskAssessment,
+  getRiskAssessmentsFor
+} from '../../mocks/risk-assessments.js'
 
-vi.mock('#/repos/disease-risks.js')
+vi.mock('#/repos/risk-assessments.js')
+
+const DISEASE_CODES = ['AHS', 'ASF', 'BTV', 'FMD', 'HPAI']
 vi.mock('#/plugins/mongodb.js', () => ({
   mongoDb: { plugin: { name: 'mongodb', register: () => {} } }
 }))
@@ -24,7 +29,7 @@ describe('Risk routes', () => {
 
   describe('GET /risks', () => {
     test('returns a page of risk summaries', async () => {
-      const documents = getDiseaseRisks()
+      const documents = DISEASE_CODES.map((code) => getRiskAssessment(code))
       vi.mocked(findRisks).mockResolvedValue({
         documents,
         totalItems: documents.length
@@ -137,23 +142,25 @@ describe('Risk routes', () => {
   })
 
   describe('GET /risks/{riskId}', () => {
-    test('returns the risk detail with history', async () => {
-      const document = getDiseaseRisk('HPAI')
-      vi.mocked(findRiskById).mockResolvedValue(document)
+    test('returns the latest assessment with the others as history', async () => {
+      const assessments = getRiskAssessmentsFor('HPAI')
+      const [latest, ...others] = assessments
+      vi.mocked(findAssessments).mockResolvedValue(assessments)
 
       const response = await server.inject({
         method: 'GET',
-        url: `/risks/${document._id}`
+        url: `/risks/${latest.risk_id}`
       })
 
-      expect(findRiskById).toHaveBeenCalledWith(document._id)
+      expect(findAssessments).toHaveBeenCalledWith(latest.risk_id)
       expect(response.statusCode).toBe(200)
-      expect(response.result).toEqual(toRiskDetail(document))
+      expect(response.result).toEqual(toRiskDetail(latest, others))
+      expect(response.result.riskHistory).toHaveLength(2)
     })
 
     test('returns 404 problem when the risk does not exist', async () => {
       const riskId = '80d1d0e4-381f-4a68-887b-fd5c5556943d'
-      vi.mocked(findRiskById).mockResolvedValue(null)
+      vi.mocked(findAssessments).mockResolvedValue([])
 
       const response = await server.inject({
         method: 'GET',
@@ -182,7 +189,7 @@ describe('Risk routes', () => {
 
       expect(response.statusCode).toBe(400)
       expect(response.headers['content-type']).toContain(PROBLEM_CONTENT_TYPE)
-      expect(findRiskById).not.toHaveBeenCalled()
+      expect(findAssessments).not.toHaveBeenCalled()
     })
   })
 })
