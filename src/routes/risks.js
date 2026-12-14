@@ -7,13 +7,19 @@ import {
   LEVEL_CHANGES,
   RISK_STATUSES
 } from '#/constants/disease-risk-values.js'
+import { isAfterTodayUtc } from '#/common/helpers/dates.js'
 import { toRiskDetail, toRiskSummary } from '#/mappers/disease-risks.js'
 import { calendarDate } from '#/common/helpers/calendar-date.js'
+import { recordAssessment } from '#/repos/record-assessment.js'
 import {
   findAssessmentsSince,
   findLatestAssessment,
   findRisks
 } from '#/repos/risk-assessments.js'
+
+const riskIdParams = Joi.object({
+  riskId: Joi.string().guid({ wrapper: false }).required()
+})
 
 export const listRisks = {
   method: 'GET',
@@ -59,9 +65,7 @@ export const getRisk = {
   path: '/risks/{riskId}',
   options: {
     validate: {
-      params: Joi.object({
-        riskId: Joi.string().guid({ wrapper: false }).required()
-      }),
+      params: riskIdParams,
       query: Joi.object({
         since: calendarDate().custom(notBeforeEarliestSince),
         changesOnly: Joi.boolean().default(false)
@@ -83,5 +87,65 @@ export const getRisk = {
 
     const history = await findAssessmentsSince(latest, since, { changesOnly })
     return toRiskDetail(latest, history)
+  }
+}
+
+const notAfterToday = (value, helpers) =>
+  isAfterTodayUtc(value)
+    ? helpers.message('{{#label}} must not be after today (UTC)')
+    : value
+
+// Fields the caller sends for every new assessment. The service sets
+// sequence, previousStatus, levelChange and recordedAt, so they are rejected
+const assessmentFields = {
+  status: Joi.string()
+    .valid(...RISK_STATUSES)
+    .required(),
+  reason: Joi.string().trim().min(1).max(2000).required(),
+  source: Joi.string().trim().min(1).max(500).required(),
+  dateReported: calendarDate().custom(notAfterToday).required(),
+  recordedBy: Joi.string().trim().min(1).max(200).required()
+}
+
+const created = (h, doc) =>
+  h.response(toRiskDetail(doc)).created(`/risks/${doc.risk_id}`)
+
+export const createRisk = {
+  method: 'POST',
+  path: '/risks',
+  options: {
+    validate: {
+      payload: Joi.object({
+        disease: Joi.object({
+          code: Joi.string()
+            .valid(...DISEASE_CODES)
+            .required()
+        }).required(),
+        strain: Joi.string().trim().min(1).max(200),
+        ...assessmentFields
+      })
+    }
+  },
+  handler: async (request, h) =>
+    created(h, await recordAssessment(request.payload))
+}
+
+export const addAssessment = {
+  method: 'POST',
+  path: '/risks/{riskId}/assessments',
+  options: {
+    validate: {
+      params: riskIdParams,
+      payload: Joi.object({
+        expectedSequence: Joi.number().integer().min(1).required(),
+        ...assessmentFields
+      })
+    }
+  },
+  handler: async (request, h) => {
+    const { riskId } = request.params
+    const { expectedSequence, ...assessment } = request.payload
+    const doc = await recordAssessment(assessment, { riskId, expectedSequence })
+    return created(h, doc)
   }
 }

@@ -4,7 +4,12 @@ import {
   openApiSpec,
   swaggerAssets
 } from '#/routes/documentation.js'
-import { getRisk, listRisks } from '#/routes/risks.js'
+import {
+  addAssessment,
+  createRisk,
+  getRisk,
+  listRisks
+} from '#/routes/risks.js'
 import { getDisease, listDiseases } from '#/routes/diseases.js'
 
 export const router = {
@@ -18,6 +23,8 @@ export const router = {
         swaggerAssets,
         listRisks,
         getRisk,
+        createRisk,
+        addAssessment,
         listDiseases,
         getDisease
       ])
