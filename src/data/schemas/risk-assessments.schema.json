@@ -1,0 +1,135 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Risk assessment",
+    "description": "One document per assessment. A risk is every assessment with the same risk_id; its current level is the one with the highest sequence.",
+    "required": [
+      "_id",
+      "risk_id",
+      "sequence",
+      "disease",
+      "status",
+      "previous_status",
+      "level_change",
+      "reason",
+      "source",
+      "date_reported",
+      "recorded_at",
+      "recorded_by"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "_id": {
+        "bsonType": "string",
+        "description": "UUID of this assessment, stored as a string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "risk_id": {
+        "bsonType": "string",
+        "description": "UUIDv5 derived from disease code and strain; the same on every assessment of a risk",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "sequence": {
+        "bsonType": "int",
+        "description": "1 for a risk's first assessment, then 1 more for each one after",
+        "minimum": 1
+      },
+      "disease": {
+        "bsonType": "object",
+        "description": "Disease code and full name, which must be a known matching pair",
+        "required": ["code", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "bsonType": "string",
+            "enum": ["FMD", "ASF", "HPAI", "AHS", "BTV"]
+          },
+          "name": {
+            "bsonType": "string",
+            "enum": [
+              "Foot and Mouth Disease",
+              "African Swine Fever",
+              "Highly Pathogenic Avian Influenza",
+              "African Horse Sickness",
+              "Bluetongue"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "code": { "enum": ["FMD"] },
+              "name": { "enum": ["Foot and Mouth Disease"] }
+            }
+          },
+          {
+            "properties": {
+              "code": { "enum": ["ASF"] },
+              "name": { "enum": ["African Swine Fever"] }
+            }
+          },
+          {
+            "properties": {
+              "code": { "enum": ["HPAI"] },
+              "name": { "enum": ["Highly Pathogenic Avian Influenza"] }
+            }
+          },
+          {
+            "properties": {
+              "code": { "enum": ["AHS"] },
+              "name": { "enum": ["African Horse Sickness"] }
+            }
+          },
+          {
+            "properties": {
+              "code": { "enum": ["BTV"] },
+              "name": { "enum": ["Bluetongue"] }
+            }
+          }
+        ]
+      },
+      "strain": {
+        "bsonType": "string",
+        "description": "Optional; omitted, never null, when the risk has no strain",
+        "minLength": 1
+      },
+      "status": {
+        "bsonType": "string",
+        "enum": ["negligible", "very low", "low", "medium", "high"]
+      },
+      "previous_status": {
+        "bsonType": ["string", "null"],
+        "description": "status of the assessment before this one; null for the first",
+        "enum": ["negligible", "very low", "low", "medium", "high", null]
+      },
+      "level_change": {
+        "bsonType": "string",
+        "description": "Set by the service from status and previous_status",
+        "enum": ["deteriorating", "no change", "improving", "undetermined"]
+      },
+      "reason": {
+        "bsonType": "string",
+        "description": "Why the level was assessed",
+        "minLength": 1
+      },
+      "source": {
+        "bsonType": "string",
+        "description": "Free text naming where the assessment came from",
+        "minLength": 1
+      },
+      "date_reported": {
+        "bsonType": "date",
+        "description": "When the assessment applies"
+      },
+      "recorded_at": {
+        "bsonType": "date",
+        "description": "When the service stored the assessment"
+      },
+      "recorded_by": {
+        "bsonType": "string",
+        "description": "Id of the backoffice user who recorded the assessment",
+        "minLength": 1
+      }
+    }
+  }
+}

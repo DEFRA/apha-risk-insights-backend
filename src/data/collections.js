@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 
 import diseaseRisksValidator from './schemas/disease-risks.schema.json' with { type: 'json' }
+import riskAssessmentsValidator from './schemas/risk-assessments.schema.json' with { type: 'json' }
 import wahisOutbreakValidator from './schemas/wahis-outbreak.schema.json' with { type: 'json' }
 import {
   DISEASE_RISKS_COLLECTION,
+  RISK_ASSESSMENTS_COLLECTION,
   WAHIS_OUTBREAKS_COLLECTION
 } from '#/constants/collections.js'
 
@@ -18,6 +20,7 @@ const VALIDATION_OPTIONS = {
 
 const VALIDATED_COLLECTIONS = [
   { name: DISEASE_RISKS_COLLECTION, validator: diseaseRisksValidator },
+  { name: RISK_ASSESSMENTS_COLLECTION, validator: riskAssessmentsValidator },
   { name: WAHIS_OUTBREAKS_COLLECTION, validator: wahisOutbreakValidator }
 ]
 
@@ -45,8 +48,11 @@ export async function applyCollectionValidators(db) {
 }
 
 /**
- * Create indexes used to look up an existing disease risk record by its
- * disease code and (optional) strain.
+ * Create the indexes the service relies on. Safe to run on every start up.
+ *
+ * The unique `{ risk_id, sequence }` index on `risk_assessments` serves the
+ * latest assessment of each risk and its history, and stops two writers
+ * recording the same `sequence` for a risk.
  * @param {import('mongodb').Db} db - Connected database
  * @returns {Promise<void>}
  */
@@ -54,6 +60,9 @@ export async function ensureIndexes(db) {
   await db
     .collection(DISEASE_RISKS_COLLECTION)
     .createIndexes([{ key: { 'disease.code': 1, strain: 1 } }])
+  await db
+    .collection(RISK_ASSESSMENTS_COLLECTION)
+    .createIndexes([{ key: { risk_id: 1, sequence: -1 }, unique: true }])
   await db
     .collection(WAHIS_OUTBREAKS_COLLECTION)
     .createIndexes([{ key: { 'source.outbreakId': 1 }, unique: true }])

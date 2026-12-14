@@ -1,6 +1,6 @@
 import { LockManager } from 'mongo-locks'
 
-import { applyCollectionValidators } from '#/data/collections.js'
+import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
 import { closeMongo, connectMongo, getClient } from '#/data/db.js'
 
 const LOCKS_COLLECTION = 'mongo-locks'
@@ -22,6 +22,7 @@ export const mongoDb = {
       await locker.ready
       await locksCollection.createIndex({ id: 1 })
       await applyCollectionValidators(db)
+      await ensureIndexes(db)
 
       server.logger.info(`MongoDb connected to ${db.databaseName}`)
 
