@@ -1,6 +1,6 @@
 /**
  * Map a stored risk assessment to the API `RiskAssessment` shape.
- * @param {object} assessment - `risk` or `risk_history` item from Mongo
+ * @param {object} assessment - `risk_assessments` document
  * @returns {object} The API risk assessment
  */
 export function toRiskAssessment(assessment) {
@@ -23,29 +23,28 @@ export function toDisease({ code, name }) {
 }
 
 /**
- * Map a `disease_risks` document to the API `RiskSummary` shape.
- * @param {object} doc - `disease_risks` document
+ * Map a risk's latest assessment to the API `RiskSummary` shape.
+ * @param {object} latest - The risk's latest `risk_assessments` document
  * @returns {object} The API risk summary
  */
-export function toRiskSummary(doc) {
+export function toRiskSummary(latest) {
   return {
-    id: doc._id,
-    disease: toDisease(doc.disease),
-    ...(doc.strain && { strain: doc.strain }),
-    risk: toRiskAssessment(doc.risk)
+    id: latest.risk_id,
+    disease: toDisease(latest.disease),
+    ...(latest.strain && { strain: latest.strain }),
+    risk: toRiskAssessment(latest)
   }
 }
 
 /**
- * Map a `disease_risks` document to the API `RiskDetail` shape, with history
- * ordered by date reported, newest first.
- * @param {object} doc - `disease_risks` document
+ * Map a risk's assessments to the API `RiskDetail` shape.
+ * @param {object} latest - The risk's latest `risk_assessments` document
+ * @param {object[]} others - The risk's other assessments, newest first
  * @returns {object} The API risk detail
  */
-export function toRiskDetail(doc) {
-  const riskHistory = [...doc.risk_history]
-    .sort((a, b) => b.date_reported - a.date_reported)
-    .map(toRiskAssessment)
-
-  return { ...toRiskSummary(doc), riskHistory }
+export function toRiskDetail(latest, others) {
+  return {
+    ...toRiskSummary(latest),
+    riskHistory: others.map(toRiskAssessment)
+  }
 }

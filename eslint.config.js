@@ -32,7 +32,7 @@ export default [
   {
     // mongosh scripts run inside the mongo shell, which provides these globals
     files: [
-      'synthetic-data/mocks/load-disease-risks.js',
+      'synthetic-data/mocks/load-risk-assessments.js',
       'synthetic-data/lib/*.mongosh.js'
     ],
     languageOptions: {
