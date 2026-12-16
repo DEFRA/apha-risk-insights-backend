@@ -4,9 +4,7 @@ import { getDb } from '#/data/db.js'
 import { toRiskId } from '#/data/risk-id.js'
 import {
   findAssessmentsSince,
-  findDiseaseByCode,
   findLatestAssessment,
-  findDiseases,
   findRisks
 } from '#/repos/risk-assessments.js'
 import { clearCollections } from '../../helpers/mongo.js'
@@ -184,42 +182,6 @@ describe('risk assessments repository against Mongo', () => {
           changesOnly: false
         })
       ).toEqual({ assessments: [], levelAtStart: rise })
-    })
-  })
-
-  describe('findDiseases', () => {
-    test('returns distinct diseases ordered by code', async () => {
-      expect(await findDiseases()).toEqual([
-        { code: 'AHS', name: 'African Horse Sickness' },
-        { code: 'ASF', name: 'African Swine Fever' },
-        { code: 'BTV', name: 'Bluetongue' },
-        { code: 'FMD', name: 'Foot and Mouth Disease' },
-        { code: 'HPAI', name: 'Highly Pathogenic Avian Influenza' }
-      ])
-    })
-
-    test('filters by q', async () => {
-      expect(await findDiseases('african')).toEqual([
-        { code: 'AHS', name: 'African Horse Sickness' },
-        { code: 'ASF', name: 'African Swine Fever' }
-      ])
-    })
-  })
-
-  describe('findDiseaseByCode', () => {
-    test('returns the disease', async () => {
-      expect(await findDiseaseByCode('BTV')).toEqual({
-        code: 'BTV',
-        name: 'Bluetongue'
-      })
-    })
-
-    test('returns null for a disease with no risks', async () => {
-      await getDb()
-        .collection(RISK_ASSESSMENTS_COLLECTION)
-        .deleteMany({ 'disease.code': 'AHS' })
-
-      expect(await findDiseaseByCode('AHS')).toBeNull()
     })
   })
 })

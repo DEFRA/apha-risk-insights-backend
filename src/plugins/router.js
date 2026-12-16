@@ -10,7 +10,6 @@ import {
   getRisk,
   listRisks
 } from '#/routes/risks.js'
-import { getDisease, listDiseases } from '#/routes/diseases.js'
 
 export const router = {
   plugin: {
@@ -24,9 +23,7 @@ export const router = {
         listRisks,
         getRisk,
         createRisk,
-        addAssessment,
-        listDiseases,
-        getDisease
+        addAssessment
       ])
     }
   }
