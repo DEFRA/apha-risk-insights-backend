@@ -3,8 +3,9 @@ import { RISK_ASSESSMENTS_COLLECTION } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
 import { toRiskId } from '#/data/risk-id.js'
 import {
-  findAssessments,
+  findAssessmentsSince,
   findDiseaseByCode,
+  findLatestAssessment,
   findDiseases,
   findRisks
 } from '#/repos/risk-assessments.js'
@@ -134,17 +135,55 @@ describe('risk assessments repository against Mongo', () => {
     })
   })
 
-  describe('findAssessments', () => {
-    test('returns every assessment of the risk, newest first', async () => {
-      const expected = getRiskAssessmentsFor('HPAI')
+  describe('findLatestAssessment', () => {
+    test('returns the assessment with the highest sequence', async () => {
+      const [expected] = getRiskAssessmentsFor('HPAI')
 
-      expect(await findAssessments(expected[0].risk_id)).toEqual(expected)
+      expect(await findLatestAssessment(expected.risk_id)).toEqual(expected)
     })
 
-    test('returns an empty array for an unknown risk', async () => {
+    test('returns null for an unknown risk', async () => {
       expect(
-        await findAssessments('80d1d0e4-381f-4a68-887b-fd5c5556943d')
-      ).toEqual([])
+        await findLatestAssessment('80d1d0e4-381f-4a68-887b-fd5c5556943d')
+      ).toBeNull()
+    })
+  })
+
+  describe('findAssessmentsSince', () => {
+    // HPAI: 2026-06-01 medium, 2026-09-01 high, 2026-11-20 low
+    const [latest, rise, first] = getRiskAssessmentsFor('HPAI')
+    const since = new Date('2026-07-01T00:00:00.000Z')
+
+    test('returns the assessments on or after since, newest first, and the newest before it', async () => {
+      expect(
+        await findAssessmentsSince(latest, since, { changesOnly: false })
+      ).toEqual({ assessments: [latest, rise], levelAtStart: first })
+    })
+
+    test('returns only changes with changesOnly', async () => {
+      const { assessments } = await findAssessmentsSince(
+        latest,
+        new Date('2026-01-01T00:00:00.000Z'),
+        { changesOnly: true }
+      )
+
+      expect(assessments).toEqual([latest, rise])
+    })
+
+    test('leaves out assessments recorded after the latest one it was given', async () => {
+      // As if `latest` were recorded between reading `rise` and the history
+      expect(
+        await findAssessmentsSince(rise, since, { changesOnly: false })
+      ).toEqual({ assessments: [rise], levelAtStart: first })
+    })
+
+    test('does not return a level at start newer than the latest one it was given', async () => {
+      // As if `latest` were recorded between reading `rise` and the history
+      expect(
+        await findAssessmentsSince(rise, new Date('2026-12-01T00:00:00.000Z'), {
+          changesOnly: false
+        })
+      ).toEqual({ assessments: [], levelAtStart: rise })
     })
   })
 
