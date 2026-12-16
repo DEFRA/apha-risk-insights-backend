@@ -1,0 +1,262 @@
+{
+  "_comment": "DUMMY DATA. Every document here is made up for local development and tests. None of it is a real APHA risk assessment. Do not use it as a source of truth or load it into a non-dev environment. risk_id values come from toRiskId in src/data/risk-id.js; test/unit/mocks/risk-assessments.test.js checks them.",
+  "documents": [
+    {
+      "_id": "d7ca386b-b9c7-48c6-bda9-7a15a0a852ef",
+      "risk_id": "0bf3dace-5d41-5eba-822f-998807805f8d",
+      "sequence": 1,
+      "disease": {
+        "code": "FMD",
+        "name": "Foot and Mouth Disease"
+      },
+      "status": "very low",
+      "previous_status": null,
+      "level_change": "undetermined",
+      "reason": "Baseline assessment of incursion risk",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2025-11-20T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2025-11-20T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "9e76aa6a-c3ca-4fd3-b619-37a8ea8281c7",
+      "risk_id": "0bf3dace-5d41-5eba-822f-998807805f8d",
+      "sequence": 2,
+      "disease": {
+        "code": "FMD",
+        "name": "Foot and Mouth Disease"
+      },
+      "status": "low",
+      "previous_status": "very low",
+      "level_change": "deteriorating",
+      "reason": "Outbreaks reported in a trading partner",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-03-02T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-03-02T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "ed052b50-cec8-4297-94a0-efe5ae07e2ce",
+      "risk_id": "0bf3dace-5d41-5eba-822f-998807805f8d",
+      "sequence": 3,
+      "disease": {
+        "code": "FMD",
+        "name": "Foot and Mouth Disease"
+      },
+      "status": "medium",
+      "previous_status": "low",
+      "level_change": "deteriorating",
+      "reason": "Further spread across neighbouring countries",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-09-14T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-09-14T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "44466f27-ab05-4deb-904d-36dc9372cecb",
+      "risk_id": "301a3b51-b211-5a8c-a41d-4e62541b11f4",
+      "sequence": 1,
+      "disease": {
+        "code": "ASF",
+        "name": "African Swine Fever"
+      },
+      "status": "low",
+      "previous_status": null,
+      "level_change": "undetermined",
+      "reason": "Baseline assessment of incursion risk",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-01-05T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-01-05T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "faa95780-677f-453f-b314-1c240edd4bc4",
+      "risk_id": "301a3b51-b211-5a8c-a41d-4e62541b11f4",
+      "sequence": 2,
+      "disease": {
+        "code": "ASF",
+        "name": "African Swine Fever"
+      },
+      "status": "medium",
+      "previous_status": "low",
+      "level_change": "deteriorating",
+      "reason": "Cases in wild boar near the border of a trading partner",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-04-15T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-04-15T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "12d23c70-38d4-4ff9-a9fb-971a8c403683",
+      "risk_id": "301a3b51-b211-5a8c-a41d-4e62541b11f4",
+      "sequence": 3,
+      "disease": {
+        "code": "ASF",
+        "name": "African Swine Fever"
+      },
+      "status": "medium",
+      "previous_status": "medium",
+      "level_change": "no change",
+      "reason": "Routine review; situation unchanged",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-08-28T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-08-28T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "ad05571b-2f84-4f5c-a443-bc02edbc2060",
+      "risk_id": "5e729f49-ede4-5687-8dc2-14aba5c61d72",
+      "sequence": 1,
+      "disease": {
+        "code": "HPAI",
+        "name": "Highly Pathogenic Avian Influenza"
+      },
+      "strain": "H5N1",
+      "status": "medium",
+      "previous_status": null,
+      "level_change": "undetermined",
+      "reason": "Baseline assessment for the season",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-06-01T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-06-01T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "15708f6a-a034-4d36-8348-79ab32300a64",
+      "risk_id": "5e729f49-ede4-5687-8dc2-14aba5c61d72",
+      "sequence": 2,
+      "disease": {
+        "code": "HPAI",
+        "name": "Highly Pathogenic Avian Influenza"
+      },
+      "strain": "H5N1",
+      "status": "high",
+      "previous_status": "medium",
+      "level_change": "deteriorating",
+      "reason": "Confirmed outbreaks in wild birds across three regions",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-09-01T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-09-01T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "4c4cdc89-35cb-4b93-b4b6-78ba81773cd3",
+      "risk_id": "5e729f49-ede4-5687-8dc2-14aba5c61d72",
+      "sequence": 3,
+      "disease": {
+        "code": "HPAI",
+        "name": "Highly Pathogenic Avian Influenza"
+      },
+      "strain": "H5N1",
+      "status": "low",
+      "previous_status": "high",
+      "level_change": "improving",
+      "reason": "No new cases in wild birds for six weeks",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-11-20T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-11-20T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "50ce31b0-abdb-4dd7-8ef8-85995128822e",
+      "risk_id": "0c69c2ac-e6dc-510b-af5b-30ca57856871",
+      "sequence": 1,
+      "disease": {
+        "code": "AHS",
+        "name": "African Horse Sickness"
+      },
+      "status": "negligible",
+      "previous_status": null,
+      "level_change": "undetermined",
+      "reason": "Baseline assessment of incursion risk",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-05-12T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-05-12T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "cbe30a33-0e33-4908-b639-bd3ba380d4ac",
+      "risk_id": "2cf13e24-db00-537c-bdb9-52b5625c82e9",
+      "sequence": 1,
+      "disease": {
+        "code": "BTV",
+        "name": "Bluetongue"
+      },
+      "strain": "BTV-3",
+      "status": "low",
+      "previous_status": null,
+      "level_change": "undetermined",
+      "reason": "Baseline assessment for the vector season",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-07-01T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-07-01T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    },
+    {
+      "_id": "8f5dc7bd-cd78-4dad-8277-f7a1e24a019f",
+      "risk_id": "2cf13e24-db00-537c-bdb9-52b5625c82e9",
+      "sequence": 2,
+      "disease": {
+        "code": "BTV",
+        "name": "Bluetongue"
+      },
+      "strain": "BTV-3",
+      "status": "medium",
+      "previous_status": "low",
+      "level_change": "deteriorating",
+      "reason": "Vector activity higher than expected",
+      "source": "APHA outbreak assessment",
+      "date_reported": {
+        "$date": "2026-10-10T00:00:00.000Z"
+      },
+      "recorded_at": {
+        "$date": "2026-10-10T10:30:00.000Z"
+      },
+      "recorded_by": "mock-user"
+    }
+  ]
+}
