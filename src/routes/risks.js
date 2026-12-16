@@ -17,6 +17,16 @@ import {
   findRisks
 } from '#/repos/risk-assessments.js'
 
+// Maximum lengths of free-text fields, in characters
+const MAX_STRAIN_LENGTH = 200
+const MAX_SOURCE_LENGTH = 500
+const MAX_SEARCH_LENGTH = 100
+const MAX_REASON_LENGTH = 2000
+const MAX_RECORDED_BY_LENGTH = 200
+
+const DEFAULT_PAGE_SIZE = 50
+const MAX_PAGE_SIZE = 200
+
 const riskIdParams = Joi.object({
   riskId: Joi.string().guid({ wrapper: false }).required()
 })
@@ -29,12 +39,16 @@ export const listRisks = {
       query: Joi.object({
         diseaseCode: Joi.string().valid(...DISEASE_CODES),
         status: Joi.string().valid(...RISK_STATUSES),
-        strain: Joi.string().min(1).max(200),
+        strain: Joi.string().min(1).max(MAX_STRAIN_LENGTH),
         levelChange: Joi.string().valid(...LEVEL_CHANGES),
-        source: Joi.string().min(1).max(500),
-        q: Joi.string().min(1).max(100),
+        source: Joi.string().min(1).max(MAX_SOURCE_LENGTH),
+        q: Joi.string().min(1).max(MAX_SEARCH_LENGTH),
         page: Joi.number().integer().min(1).default(1),
-        pageSize: Joi.number().integer().min(1).max(200).default(50)
+        pageSize: Joi.number()
+          .integer()
+          .min(1)
+          .max(MAX_PAGE_SIZE)
+          .default(DEFAULT_PAGE_SIZE)
       })
     }
   },
@@ -101,10 +115,10 @@ const assessmentFields = {
   status: Joi.string()
     .valid(...RISK_STATUSES)
     .required(),
-  reason: Joi.string().trim().min(1).max(2000).required(),
-  source: Joi.string().trim().min(1).max(500).required(),
+  reason: Joi.string().trim().min(1).max(MAX_REASON_LENGTH).required(),
+  source: Joi.string().trim().min(1).max(MAX_SOURCE_LENGTH).required(),
   dateReported: calendarDate().custom(notAfterToday).required(),
-  recordedBy: Joi.string().trim().min(1).max(200).required()
+  recordedBy: Joi.string().trim().min(1).max(MAX_RECORDED_BY_LENGTH).required()
 }
 
 const created = (h, doc) =>
@@ -121,7 +135,7 @@ export const createRisk = {
             .valid(...DISEASE_CODES)
             .required()
         }).required(),
-        strain: Joi.string().trim().min(1).max(200),
+        strain: Joi.string().trim().min(1).max(MAX_STRAIN_LENGTH),
         ...assessmentFields
       })
     }
