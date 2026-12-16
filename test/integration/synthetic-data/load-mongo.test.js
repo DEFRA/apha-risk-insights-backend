@@ -6,18 +6,19 @@ import { BSON, ObjectId } from 'mongodb'
 
 import { applyCollectionValidators, ensureIndexes } from '#/data/collections.js'
 import {
-  DISEASE_RISKS_COLLECTION,
+  RISK_ASSESSMENTS_COLLECTION,
   WAHIS_OUTBREAKS_COLLECTION
 } from '#/constants/collections.js'
 import { getDb } from '#/data/db.js'
+import { toRiskId } from '#/data/risk-id.js'
 import { buildDataset } from '../../../synthetic-data/generate.js'
 import { run, runOrFail } from '../../../synthetic-data/lib/load-mongo.cjs'
-import { getDiseaseRisk } from '../../mocks/disease-risks.js'
+import { getRiskAssessment } from '../../mocks/risk-assessments.js'
 import { getWahisOutbreak } from '../../mocks/wahis-outbreak.js'
 
 const SYNTHETIC_DIR = new URL('../../../synthetic-data/', import.meta.url)
   .pathname
-const DISEASE_RISKS_FILE = 'data/mongo/disease_risks.json'
+const RISK_ASSESSMENTS_FILE = 'data/mongo/risk_assessments.json'
 const WAHIS_OUTBREAKS_FILE = 'data/mongo/wahis_outbreaks.json'
 const FIRST_SYNTHETIC_OUTBREAK = 9_100_001
 const WAHIS_FIXTURE_SIZE = 3
@@ -49,6 +50,23 @@ function syntheticOutbreak(index) {
   }
 }
 
+const SYNTHETIC_ASSESSMENTS = JSON.parse(files.get(RISK_ASSESSMENTS_FILE))
+  .documents.length
+
+/**
+ * A real assessment of a risk the generator does not make. A real assessment
+ * of a synthetic risk would collide with it on { risk_id, sequence }.
+ */
+function realAssessment() {
+  const assessment = getRiskAssessment('HPAI')
+  const strain = 'H7N9'
+  return {
+    ...assessment,
+    strain,
+    risk_id: toRiskId({ code: 'HPAI', strain })
+  }
+}
+
 const syntheticOutbreaks = () =>
   Array.from({ length: WAHIS_FIXTURE_SIZE }, (_, i) => syntheticOutbreak(i))
 
@@ -64,7 +82,7 @@ function realOutbreakInSyntheticRange() {
 describe('synthetic data loader', () => {
   let db
   let dir
-  let diseaseRisks
+  let riskAssessments
   let wahisOutbreaks
   const log = vi.fn()
 
@@ -84,20 +102,20 @@ describe('synthetic data loader', () => {
     })
 
   const snapshot = async () => ({
-    diseaseRisks: await diseaseRisks.find().sort({ _id: 1 }).toArray(),
+    riskAssessments: await riskAssessments.find().sort({ _id: 1 }).toArray(),
     wahisOutbreaks: await wahisOutbreaks.find().sort({ _id: 1 }).toArray()
   })
 
   beforeAll(async () => {
     db = getDb()
-    diseaseRisks = db.collection(DISEASE_RISKS_COLLECTION)
+    riskAssessments = db.collection(RISK_ASSESSMENTS_COLLECTION)
     wahisOutbreaks = db.collection(WAHIS_OUTBREAKS_COLLECTION)
   })
 
   beforeEach(async () => {
     await applyCollectionValidators(db)
     await ensureIndexes(db)
-    await diseaseRisks.deleteMany({})
+    await riskAssessments.deleteMany({})
     await wahisOutbreaks.deleteMany({})
 
     // The committed dataset definitions, with fixture data beside them
@@ -108,22 +126,22 @@ describe('synthetic data loader', () => {
     )
     await mkdir(join(dir, 'data/mongo'), { recursive: true })
     await writeFile(
-      join(dir, DISEASE_RISKS_FILE),
-      files.get(DISEASE_RISKS_FILE)
+      join(dir, RISK_ASSESSMENTS_FILE),
+      files.get(RISK_ASSESSMENTS_FILE)
     )
     await writeDocuments(WAHIS_OUTBREAKS_FILE, syntheticOutbreaks())
   })
 
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true })
-    await diseaseRisks.deleteMany({})
+    await riskAssessments.deleteMany({})
     await wahisOutbreaks.deleteMany({})
   })
 
   test('seeding loads every dataset', async () => {
     await load()
 
-    expect(await diseaseRisks.countDocuments()).toBe(5)
+    expect(await riskAssessments.countDocuments()).toBe(SYNTHETIC_ASSESSMENTS)
     expect(await wahisOutbreaks.countDocuments()).toBe(WAHIS_FIXTURE_SIZE)
   })
 
@@ -131,29 +149,29 @@ describe('synthetic data loader', () => {
     await load()
     await load()
 
-    expect(await diseaseRisks.countDocuments()).toBe(5)
+    expect(await riskAssessments.countDocuments()).toBe(SYNTHETIC_ASSESSMENTS)
     expect(await wahisOutbreaks.countDocuments()).toBe(WAHIS_FIXTURE_SIZE)
   })
 
   test('seeding and clearing leave real documents alone', async () => {
-    const realRisk = getDiseaseRisk('FMD')
+    const real = realAssessment()
     const realOutbreak = realOutbreakInSyntheticRange()
-    await diseaseRisks.insertOne(realRisk)
+    await riskAssessments.insertOne(real)
     await wahisOutbreaks.insertOne(realOutbreak)
 
     await load()
     await load({ mode: 'clear' })
 
     expect(await snapshot()).toEqual({
-      diseaseRisks: [realRisk],
+      riskAssessments: [real],
       wahisOutbreaks: [realOutbreak]
     })
   })
 
   test('only seeds the named dataset', async () => {
-    await load({ only: 'disease-risks' })
+    await load({ only: 'risk-assessments' })
 
-    expect(await diseaseRisks.countDocuments()).toBe(5)
+    expect(await riskAssessments.countDocuments()).toBe(SYNTHETIC_ASSESSMENTS)
     expect(await wahisOutbreaks.countDocuments()).toBe(0)
   })
 
@@ -162,7 +180,7 @@ describe('synthetic data loader', () => {
 
     await load()
 
-    expect(await diseaseRisks.countDocuments()).toBe(5)
+    expect(await riskAssessments.countDocuments()).toBe(SYNTHETIC_ASSESSMENTS)
     expect(log).toHaveBeenCalledWith(
       expect.stringContaining('not generated, skipped')
     )
@@ -171,7 +189,7 @@ describe('synthetic data loader', () => {
   test('a missing data file changes nothing', async () => {
     await load()
     const before = await snapshot()
-    await rm(join(dir, DISEASE_RISKS_FILE))
+    await rm(join(dir, RISK_ASSESSMENTS_FILE))
 
     await expect(load()).rejects.toThrow('Nothing was changed')
     expect(await snapshot()).toEqual(before)
@@ -212,7 +230,7 @@ describe('synthetic data loader', () => {
     await writeFile(
       join(dir, 'datasets.json'),
       JSON.stringify({
-        datasets: [{ name: 'disease-risks', syntheticFilter: {} }]
+        datasets: [{ name: 'risk-assessments', syntheticFilter: {} }]
       })
     )
 
@@ -223,19 +241,19 @@ describe('synthetic data loader', () => {
 
   test('clearing ignores filters in a generated manifest', async () => {
     await load()
-    const realRisk = getDiseaseRisk('FMD')
-    await diseaseRisks.insertOne(realRisk)
+    const real = realAssessment()
+    await riskAssessments.insertOne(real)
     await writeFile(
       join(dir, 'manifest.json'),
       JSON.stringify({
         synthetic: true,
-        datasets: [{ name: 'disease-risks', syntheticFilter: {} }]
+        datasets: [{ name: 'risk-assessments', syntheticFilter: {} }]
       })
     )
 
     await load({ mode: 'clear' })
 
-    expect(await diseaseRisks.find().toArray()).toEqual([realRisk])
+    expect(await riskAssessments.find().toArray()).toEqual([real])
   })
 })
 

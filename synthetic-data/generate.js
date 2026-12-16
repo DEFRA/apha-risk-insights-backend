@@ -13,11 +13,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
-  generateDiseaseRisks,
+  generateRiskAssessments,
   ID_PREFIX,
   NOTICE,
+  RECORDED_BY,
   SOURCE_MARKER
-} from './lib/disease-risks-generator.js'
+} from './lib/risk-assessments-generator.js'
 import { MANIFEST_FILE, runGenerator, toJson } from './lib/output.js'
 import { createRandom, subtractMonths } from './lib/random.js'
 import trustedDatasets from './datasets.json' with { type: 'json' }
@@ -41,14 +42,14 @@ const DATASETS = Object.fromEntries(
     ]
   )
 )
-const DISEASE_RISKS_FILE = DATASETS['disease-risks'].path
+const RISK_ASSESSMENTS_FILE = DATASETS['risk-assessments'].path
 const WAHIS_OUTBREAKS_FILE = DATASETS['wahis-outbreaks'].path
 
 // WAHIS outbreak records are not generated here. They are the transformed
 // records from apha-insights-ingestion's synthetic data, which is expected
 // as a sibling repo, plus the `_id` MongoDB needs. Generate them there first
 // (npm run synthetic:generate, or its synthetic:seed). Without them this
-// dataset is left out, and disease risks are generated on their own.
+// dataset is left out, and risk assessments are generated on their own.
 const DEFAULT_WAHIS_SOURCE = join(
   ROOT,
   '../../apha-insights-ingestion/synthetic-data'
@@ -81,9 +82,9 @@ export async function buildDataset({
   wahisFrom = DEFAULT_WAHIS_SOURCE
 } = {}) {
   const from = subtractMonths(anchor, months)
-  const diseaseRisks = {
+  const riskAssessments = {
     _comment: NOTICE,
-    documents: generateDiseaseRisks({
+    documents: generateRiskAssessments({
       random: createRandom(seed),
       from,
       anchor
@@ -91,7 +92,7 @@ export async function buildDataset({
   }
   const wahisOutbreaks = await loadWahisOutbreaks(wahisFrom)
 
-  const files = new Map([[DISEASE_RISKS_FILE, toJson(diseaseRisks)]])
+  const files = new Map([[RISK_ASSESSMENTS_FILE, toJson(riskAssessments)]])
   if (wahisOutbreaks) {
     files.set(WAHIS_OUTBREAKS_FILE, toJson(wahisOutbreaks))
   }
@@ -100,7 +101,7 @@ export async function buildDataset({
     months,
     seed,
     from,
-    diseaseRisks,
+    riskAssessments,
     wahisOutbreaks
   })
   files.set(MANIFEST_FILE, toJson(manifest))
@@ -159,7 +160,7 @@ function buildManifest({
   months,
   seed,
   from,
-  diseaseRisks,
+  riskAssessments,
   wahisOutbreaks
 }) {
   return {
@@ -175,34 +176,32 @@ function buildManifest({
     },
     coverage: { from, to: anchor },
     datasets: [
-      diseaseRisksManifestEntry(diseaseRisks),
+      riskAssessmentsManifestEntry(riskAssessments),
       wahisOutbreaksManifestEntry(wahisOutbreaks)
     ]
   }
 }
 
-function diseaseRisksManifestEntry(diseaseRisks) {
-  const assessmentDates = diseaseRisks.documents
-    .flatMap(({ risk, risk_history: history }) => [risk, ...history])
+function riskAssessmentsManifestEntry(riskAssessments) {
+  const { documents } = riskAssessments
+  const assessmentDates = documents
     .map((assessment) => assessment.date_reported.$date.slice(0, 10))
     .sort()
+  const byDisease = Object.groupBy(documents, ({ disease }) => disease.code)
 
   return {
-    name: 'disease-risks',
+    name: 'risk-assessments',
     description:
-      'One risk record per disease, each with an assessment every week or two.',
+      'One document per assessment: an assessment every week or two for each disease.',
     store: 'mongo',
-    ...DATASETS['disease-risks'],
-    schema: 'src/data/schemas/disease-risks.schema.json',
+    ...DATASETS['risk-assessments'],
+    schema: 'src/data/schemas/risk-assessments.schema.json',
     files: 1,
-    records: diseaseRisks.documents.length,
+    records: documents.length,
     counts: {
-      assessments: assessmentDates.length,
+      risks: new Set(documents.map(({ risk_id: riskId }) => riskId)).size,
       assessmentsByDisease: Object.fromEntries(
-        diseaseRisks.documents.map(({ disease, risk_history: history }) => [
-          disease.code,
-          history.length + 1
-        ])
+        Object.entries(byDisease).map(([code, docs]) => [code, docs.length])
       )
     },
     coverage: {
@@ -211,7 +210,7 @@ function diseaseRisksManifestEntry(diseaseRisks) {
     },
     markers: {
       ids: `Every _id starts with "${ID_PREFIX}"`,
-      field: `risk.source and every risk_history[].source start with "${SOURCE_MARKER}"`,
+      field: `source starts with "${SOURCE_MARKER}", and recorded_by is "${RECORDED_BY}"`,
       text: 'The file has a top-level "_comment" notice'
     }
   }
