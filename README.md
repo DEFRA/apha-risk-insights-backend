@@ -138,14 +138,16 @@ git config --global core.autocrlf false
 
 ## API endpoints
 
-| Endpoint                       | Description                                 |
-| :----------------------------- | :------------------------------------------ |
-| `GET: /health`                 | Health                                      |
-| `GET: /documentation`          | OpenAPI documentation                       |
-| `GET: /risks`                  | Paged, filterable current risk assessments  |
-| `GET: /risks/{riskId}`         | One risk, with its assessments since a date |
-| `GET: /diseases`               | Diseases used by risk assessments           |
-| `GET: /diseases/{diseaseCode}` | One disease used by risk assessments        |
+| Endpoint                            | Description                                 |
+| :---------------------------------- | :------------------------------------------ |
+| `GET: /health`                      | Health                                      |
+| `GET: /documentation`               | OpenAPI documentation                       |
+| `GET: /risks`                       | Paged, filterable current risk assessments  |
+| `GET: /risks/{riskId}`              | One risk, with its assessments since a date |
+| `POST: /risks`                      | Create a risk with its first assessment     |
+| `POST: /risks/{riskId}/assessments` | Record a new assessment of a risk           |
+| `GET: /diseases`                    | Diseases used by risk assessments           |
+| `GET: /diseases/{diseaseCode}`      | One disease used by risk assessments        |
 
 Errors are returned as `application/problem+json`. The OpenAPI spec in
 `docs/openapi/v1.yaml` is the contract.

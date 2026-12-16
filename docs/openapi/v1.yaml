@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: International Disease Monitoring Risk API
   version: 0.1.0
-  summary: Read-only access to current and historical disease risk assessments
+  summary: Read and record disease risk assessments
   description: |
     API contract for International Disease Monitoring risk assessments.
 
@@ -80,6 +80,46 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - Risks
+      operationId: createRisk
+      summary: Create a risk with its first assessment
+      description: |
+        Records the first assessment of the risk for a disease and optional
+        strain. The risk ID is derived from them. The service sets `sequence`
+        (1), `previousStatus` (null), `levelChange` (`undetermined`) and
+        `recordedAt`, and rejects them in the body.
+
+        Returns 409 when the risk already exists: record a new assessment with
+        `POST /risks/{riskId}/assessments` instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRisk'
+      responses:
+        '201':
+          description: The assessment was recorded
+          headers:
+            Location:
+              description: URL of the risk, `/risks/{riskId}`
+              schema:
+                type: string
+              example: /risks/80d1d0e4-381f-4a68-887b-fd5c5556943d
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /risks/{riskId}:
     get:
       tags:
@@ -118,6 +158,58 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /risks/{riskId}/assessments:
+    post:
+      tags:
+        - Risks
+      operationId: addRiskAssessment
+      summary: Record a new assessment of a risk
+      description: |
+        Records a new assessment, whether or not the level changed. The
+        service sets `sequence`, `previousStatus`, `levelChange` and
+        `recordedAt`, and rejects them in the body.
+
+        `expectedSequence` is the `sequence` of the latest assessment the user
+        reviewed. Returns 409, and records nothing, when:
+
+        - it is not the latest `sequence`: the risk changed after it was
+          reviewed, or the same form was submitted twice
+        - `dateReported` is before the latest assessment's
+        - another assessment was recorded at the same time
+
+        Each 409 has a different `detail`. Re-read the risk before trying
+        again.
+      parameters:
+        - $ref: '#/components/parameters/RiskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAssessment'
+      responses:
+        '201':
+          description: The assessment was recorded
+          headers:
+            Location:
+              description: URL of the risk, `/risks/{riskId}`
+              schema:
+                type: string
+              example: /risks/80d1d0e4-381f-4a68-887b-fd5c5556943d
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -287,6 +379,14 @@ components:
             $ref: '#/components/schemas/Problem'
     NotFound:
       description: The requested resource does not exist
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: |
+        The request conflicts with the risk's current state. `detail` says
+        why
       content:
         application/problem+json:
           schema:
@@ -559,6 +659,75 @@ components:
           type: integer
           minimum: 0
           description: Total number of pages for the current page size
+    NewAssessmentFields:
+      type: object
+      required:
+        - status
+        - reason
+        - source
+        - dateReported
+        - recordedBy
+      properties:
+        status:
+          $ref: '#/components/schemas/RiskStatus'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Why the level was assessed. Always required
+          example: Confirmed outbreaks in wild birds across three neighbouring regions
+        source:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Where the assessment came from. Free text
+          example: IDM Backoffice
+        dateReported:
+          type: string
+          format: date
+          description: When the assessment applies (UTC). Must not be after today, and not before the risk's latest assessment
+          example: '2026-12-07'
+        recordedBy:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: ID of the logged-in backoffice user
+          example: user-8f2c
+    NewRisk:
+      allOf:
+        - $ref: '#/components/schemas/NewAssessmentFields'
+        - type: object
+          required:
+            - disease
+          properties:
+            disease:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  $ref: '#/components/schemas/DiseaseCode'
+            strain:
+              type: string
+              minLength: 1
+              maxLength: 200
+              description: Leave out when the risk has no strain
+              example: H5N1
+      unevaluatedProperties: false
+    NewAssessment:
+      allOf:
+        - $ref: '#/components/schemas/NewAssessmentFields'
+        - type: object
+          required:
+            - expectedSequence
+          properties:
+            expectedSequence:
+              type: integer
+              minimum: 1
+              description: The `sequence` of the latest assessment the user reviewed
+              example: 14
+      unevaluatedProperties: false
     Problem:
       type: object
       additionalProperties: false

@@ -10,6 +10,14 @@ const {
 
 export const DISEASE_CODES = disease.properties.code.enum
 
+// Full name of each disease code, from the schema's code and name pairs
+export const DISEASE_NAMES = Object.fromEntries(
+  disease.oneOf.map(({ properties }) => [
+    properties.code.enum[0],
+    properties.name.enum[0]
+  ])
+)
+
 export const RISK_STATUSES = status.enum
 
 export const LEVEL_CHANGES = levelChange.enum
